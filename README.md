@@ -96,6 +96,28 @@ The `data/` directory contains locally generated data; local CSV datasets and tr
 
 يحتوي المجلد `data/` على البيانات المولّدة محلياً؛ وتُستثنى مجموعات CSV المحلية وملفات الحقيقة من Git.
 
+## Small sample dataset | عينة بيانات صغيرة
+
+A ready-to-run synthetic fixture is available in [`examples/sample_data/`](examples/sample_data/README.md): one training well, one test well, paired Typewells, and a 30-row sample submission. It contains 50 horizontal-well rows per well; only the first 20 test rows expose `TVT_input`. The local truth labels are generated on demand and ignored by Git.
+
+تتوفر عينة اصطناعية جاهزة للتشغيل في [`examples/sample_data/`](examples/sample_data/README.md): بئر تدريب واحد، وبئر اختبار واحد، وملفا Typewell، وملف تسليم تجريبي من 30 صفاً. تحتوي بيانات كل بئر أفقي على 50 صفاً؛ ولا تعرض بيانات الاختبار `TVT_input` إلا في أول 20 صفاً. تُنشأ التسميات الحقيقية محلياً عند الطلب وتُستثنى من Git.
+
+From the repository root, recreate and validate the sample:
+
+من جذر المستودع، أعد إنشاء العينة والتحقق منها:
+
+```bash
+python examples/generate_synthetic_data.py --out examples/sample_data --n-train 1 --n-test 1 --rows 50 --ps-ratio 0.4
+python examples/check_dataset.py examples/sample_data --n-train 1 --n-test 1 --rows 50 --ps-ratio 0.4
+python examples/baseline.py --data examples/sample_data --method lin_top --out /tmp/sample_baseline.csv
+python examples/gr_match.py --data examples/sample_data --out /tmp/sample_gr.csv
+python examples/evaluate.py --pred /tmp/sample_baseline.csv --truth examples/sample_data/test_truth.csv
+```
+
+See the sample-data README for the GR-matching evaluation command and the data contract. This fixture is for smoke tests and workflow demonstration, not for scientific performance claims.
+
+راجع ملف README الخاص بالعينة لمعرفة أمر تقييم مطابقة GR وعقد البيانات. هذه العينة لاختبارات التشغيل السريع وشرح سير العمل، وليست لإثبات الأداء العلمي.
+
 ## Models | النماذج
 
 ### Baseline | النموذج الأساسي
