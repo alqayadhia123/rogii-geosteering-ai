@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from gr_match import DEFAULT_PARAMS, gr_match_well, validate_params
+from geosteering.models.gr_match import DEFAULT_PARAMS, gr_match_well, validate_params
 
 
 GRID = {
