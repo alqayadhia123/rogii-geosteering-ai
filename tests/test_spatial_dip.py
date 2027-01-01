@@ -92,3 +92,8 @@ def test_leave_one_well_out_uses_requested_equal_window_length():
     assert len(per_well) == 6
     assert summary["wells"] == 6
     assert np.isfinite(per_well[["baseline_rmse", "spatial_rmse"]].to_numpy()).all()
+    # In a noise-free, un-oscillating field, the per-well linear baseline is
+    # exact; spatial interpolation must not be credited with denoising gains.
+    assert summary["baseline_macro_rmse"] < 1e-8
+    assert summary["spatial_macro_rmse"] > summary["baseline_macro_rmse"]
+    assert summary["spatial_win_rate"] == 0.0
