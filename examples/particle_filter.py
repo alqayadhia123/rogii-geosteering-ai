@@ -124,7 +124,9 @@ def pf_well(hw, tw, smooth=True, **kw):
         raise ValueError("typewell requires TVT and GR columns")
 
     tvt_input = hw["TVT_input"].to_numpy(dtype=float)
-    known = np.isfinite(tvt_input)
+    if np.isinf(tvt_input).any():
+        raise ValueError("TVT_input must not contain +/-Inf")
+    known = ~np.isnan(tvt_input)
     if not known.any():
         raise ValueError("no known TVT_input rows")
     last_known_index = int(np.flatnonzero(known)[-1])
