@@ -17,3 +17,37 @@ def test_gr_match_returns_finite_post_ps_predictions():
     assert len(prediction) == len(indices)
     assert len(indices) == 72
     assert np.isfinite(prediction).all()
+
+
+def test_gr_match_rejects_invalid_parameters():
+    tw = generate_typewell(seed=101)
+    frame, _, _ = generate_horizontal_well(
+        tw, n=120, ps_ratio=0.4, seed=101, with_targets=False
+    )
+    import pytest
+    with pytest.raises(ValueError, match="win must be"):
+        gr_match_well(frame, tw, win=1)
+
+
+def test_gr_match_rejects_non_monotonic_typewell():
+    tw = generate_typewell(seed=102)
+    frame, _, _ = generate_horizontal_well(
+        tw, n=120, ps_ratio=0.4, seed=102, with_targets=False
+    )
+    tw = tw.copy()
+    tw.loc[1, "TVT"] = tw.loc[0, "TVT"]
+    import pytest
+    with pytest.raises(ValueError, match="strictly increasing"):
+        gr_match_well(frame, tw)
+
+
+def test_gr_match_rejects_non_finite_prediction_interval_gr():
+    tw = generate_typewell(seed=103)
+    frame, _, _ = generate_horizontal_well(
+        tw, n=120, ps_ratio=0.4, seed=103, with_targets=False
+    )
+    prediction_start = frame["TVT_input"].last_valid_index() + 1
+    frame.loc[prediction_start, "GR"] = np.nan
+    import pytest
+    with pytest.raises(ValueError, match="GR must be finite"):
+        gr_match_well(frame, tw)
