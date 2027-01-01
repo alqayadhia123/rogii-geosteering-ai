@@ -73,7 +73,7 @@ The evaluation command reads the local truth file only after predictions have be
 
 ### Particle filter and missing GR
 
-The experimental particle-filter implementation is in `examples/particle_filter.py`, with well-grouped nested validation in `examples/cv_pf.py`. NaN GR is supported only in the hidden/evaluation interval; the visible calibration prefix and typewell must be finite. Infinite GR values are rejected. Fully missing evaluation bins skip the GR likelihood update and continue under the motion model.
+The experimental particle-filter implementation is in `examples/particle_filter.py`, with nested well-grouped validation in `examples/cv_pf.py`. Validation accepts both paired legacy files and separated `inputs/` + `truth/` bundles. NaN GR is supported only in the hidden/evaluation interval; original missing rows remain missing after causal smoothing, the visible calibration prefix and typewell must be finite, and infinite GR values are rejected. Fully missing evaluation bins skip the GR likelihood update and continue under the motion model.
 
 `smooth=False` is the forward-filter estimate. `smooth=True` uses FFBSi fixed-interval smoothing and is retrospective (non-causal). See [missing-GR policy and tests](docs/particle_filter_missing_gr.md). These are synthetic research experiments, not evidence of field validation.
 
