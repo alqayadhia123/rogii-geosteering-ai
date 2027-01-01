@@ -32,8 +32,28 @@ python examples/cv_vector_gradient.py --n-wells 16 --rows 500 --seed 2028 --k 10
 python examples/cv_vector_gradient.py --n-wells 16 --rows 500 --seed 2027 --k 100 --n-local 1000 --field-mode linear --measurement-noise 0 --out vector_gradient_linear_control.csv
 ```
 
+## Observed synthetic results | النتائج الاصطناعية المرصودة
+
+The full experiment used 16 wells × 500 rows, four held-out 2×2 spatial blocks, 12 training wells per fold, PS ratio 0.4, `k=100`, `n_local=1000`, inverse-distance power 2, and measurement noise 0.2. Full-size runs were recorded by CI run [53214548422](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53214548422).
+
+استخدمت التجربة الكاملة 16 بئراً × 500 صف، وأربع كتل مكانية محجوزة بحجم 2×2، و12 بئراً تدريبياً في كل طية، ونسبة PS تساوي 0.4، و`k=100`، و`n_local=1000`، وقوة وزن عكسي للمسافة تساوي 2، وضوضاء قياس 0.2. سُجلت التشغيلات الكاملة في CI رقم [53214548422](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53214548422).
+
+| Scenario / السيناريو | Baseline macro RMSE | Raw-slope IDW macro RMSE | Vector-gradient macro RMSE | Vector win rate |
+|---|---:|---:|---:|---:|
+| Nonlinear, seed 2027 / غير خطي، البذرة 2027 | 0.6505730 | 4.4013559 | 0.5184825 | 75% |
+| Nonlinear, seed 2028 / غير خطي، البذرة 2028 | 0.7058269 | 4.4412273 | 0.4854676 | 75% |
+| Linear, zero-noise control / حقل خطي بلا ضوضاء | ~7.7e-13 | 3.2398787 | ~1.8e-11 | 0% |
+
+On both nonlinear seeds, vector-gradient transfer reduced macro RMSE relative to `lin_top` and won on 12 of 16 held-out wells. The linear control recovered the plane to numerical precision; `lin_top` was also exact to numerical precision, so this control is a correctness check, not a predictive win. Raw directional-slope IDW remained substantially worse.
+
+في بذرتي الحقل غير الخطي، خفّض نقل التدرج المتجهي متوسط RMSE مقارنةً بـ `lin_top` وتفوق في 12 بئراً من أصل 16. واستعاد الضابط الخطي المستوى بدقة عددية؛ وكان `lin_top` دقيقاً عددياً أيضاً، لذا فهذا الضابط اختبار صحة وليس تفوقاً تنبؤياً. وظل IDW على الميل الاتجاهي الخام أسوأ بوضوح.
+
+These are positive results on this particular synthetic shared-surface generator only. The experiment uses two nonlinear seeds and one designed surface family; it does not establish robustness to faults, stratigraphic discontinuities, anisotropy, real well spacing, or geological uncertainty. No ROGII or field data were used.
+
+هذه نتائج إيجابية على مولّد اصطناعي محدد لسطح مشترك فقط. تستخدم التجربة بذرتين للحقل غير الخطي وعائلة سطح مصممة واحدة؛ ولا تثبت المتانة أمام الفوالق أو الانقطاعات الطباقية أو تفاوت الاتجاهات أو تباعد الآبار الحقيقي أو عدم اليقين الجيولوجي. لم تُستخدم أي بيانات ROGII أو بيانات ميدانية.
+
 ## Evidence status | حالة الأدلة
 
-This is a separate synthetic experiment. Its implementation and CI execution do not establish geological validity or performance on ROGII data. Report per-well RMSE, macro RMSE, win rate, seed, field mode, noise, neighborhood size, and code revision. A linear-control pass is a correctness check, not evidence of nonlinear predictive gain.
+This is a separate synthetic experiment. Its implementation and CI execution do not establish geological validity or performance on ROGII data. Per-well result tables are retained as the `spatial-experiment-results` CI artifact. Report per-well RMSE, macro RMSE, win rate, seed, field mode, noise, neighborhood size, and code revision. A linear-control pass is a correctness check, not evidence of nonlinear predictive gain.
 
-هذه تجربة اصطناعية مستقلة. ولا يثبت تنفيذها أو تشغيلها في CI صلاحيتها الجيولوجية أو أداءها على بيانات ROGII. يجب الإبلاغ عن RMSE لكل بئر ومتوسط RMSE ومعدل التفوق والبذرة ونمط الحقل والضوضاء وحجم الجوار وإصدار الشيفرة. اجتياز الضابط الخطي فحص لصحة التنفيذ، وليس دليلاً على مكسب تنبؤي في الحقل غير الخطي.
+هذه تجربة اصطناعية مستقلة. ولا يثبت تنفيذها أو تشغيلها في CI صلاحيتها الجيولوجية أو أداءها على بيانات ROGII. تُحفظ جداول نتائج كل بئر ضمن ملف CI المرفق `spatial-experiment-results`. يجب الإبلاغ عن RMSE لكل بئر ومتوسط RMSE ومعدل التفوق والبذرة ونمط الحقل والضوضاء وحجم الجوار وإصدار الشيفرة. اجتياز الضابط الخطي فحص لصحة التنفيذ، وليس دليلاً على مكسب تنبؤي في الحقل غير الخطي.
