@@ -1,7 +1,17 @@
 """Synthetic geosteering research utilities."""
 
-from .models import DEFAULT_PARAMS, gr_match_well, predict_well, validate_params
+from .models import (
+    DEFAULT_PARAMS,
+    PF_DEFAULTS,
+    gr_match_well,
+    pf_well,
+    predict_well,
+    validate_params,
+)
 
 __version__ = "0.1.0"
 
-__all__ = ["predict_well", "gr_match_well", "validate_params", "DEFAULT_PARAMS", "__version__"]
+__all__ = [
+    "predict_well", "gr_match_well", "validate_params", "DEFAULT_PARAMS",
+    "pf_well", "PF_DEFAULTS", "__version__",
+]
