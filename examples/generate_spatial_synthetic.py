@@ -12,13 +12,22 @@ import pandas as pd
 from generate_synthetic_data import generate_typewell
 
 
-def generate_spatial_wells(n_wells=16, rows=500, ps_ratio=0.4, seed=2027):
+def generate_spatial_wells(
+    n_wells=16, rows=500, ps_ratio=0.4, seed=2027,
+    field_mode="nonlinear", well_slope_noise=0.0015, undulation_amplitude=2.0,
+):
     if n_wells < 3:
         raise ValueError("n_wells must be >= 3")
     if rows < 20:
         raise ValueError("rows must be >= 20")
     if not 0.0 < ps_ratio < 1.0:
         raise ValueError("ps_ratio must be between 0 and 1")
+    if field_mode not in {"linear", "nonlinear"}:
+        raise ValueError("field_mode must be 'linear' or 'nonlinear'")
+    if not np.isfinite(well_slope_noise) or well_slope_noise < 0:
+        raise ValueError("well_slope_noise must be finite and >= 0")
+    if not np.isfinite(undulation_amplitude) or undulation_amplitude < 0:
+        raise ValueError("undulation_amplitude must be finite and >= 0")
 
     side = int(np.ceil(np.sqrt(n_wells)))
     spacing = 500.0
@@ -40,18 +49,26 @@ def generate_spatial_wells(n_wells=16, rows=500, ps_ratio=0.4, seed=2027):
         md = 10000.0 + t
         x = x0 + t
         y = y0 + 0.15 * t
-        # Smooth regional dip field plus a small well-specific residual.
-        regional_slope = (
-            0.018
-            + 0.000025 * (x0 - center_x)
-            - 0.000018 * (y0 - center_y)
-        )
-        well_slope = regional_slope + local_rng.normal(0.0, 0.0015)
+        # A nonlinear spatial field is the default; linear mode is retained
+        # as a controlled diagnostic. Well-level slope noise is configurable.
+        if field_mode == "linear":
+            regional_slope = (
+                0.018
+                + 0.000025 * (x0 - center_x)
+                - 0.000018 * (y0 - center_y)
+            )
+        else:
+            regional_slope = (
+                0.018
+                + 0.01 * np.sin((x0 - center_x) / 800.0)
+                + 0.008 * np.cos((y0 - center_y) / 600.0)
+            )
+        well_slope = regional_slope + local_rng.normal(0.0, well_slope_noise)
         z = -9300.0 - 0.004 * t + 1.5 * np.sin(t / 320.0 + i * 0.2)
         topz = (
             2800.0
             + well_slope * t
-            + 2.0 * np.sin(t / 260.0 + local_rng.uniform(0, 6.28))
+            + undulation_amplitude * np.sin(t / 260.0 + local_rng.uniform(0, 6.28))
         )
         tvt = topz - z
         if tvt.min() < tw_t.min() or tvt.max() > tw_t.max():
@@ -101,5 +118,9 @@ if __name__ == "__main__":
     parser.add_argument("--rows", type=int, default=500)
     parser.add_argument("--ps-ratio", type=float, default=0.4)
     parser.add_argument("--seed", type=int, default=2027)
+    parser.add_argument("--field-mode", choices=["nonlinear", "linear"], default="nonlinear")
+    parser.add_argument("--well-slope-noise", type=float, default=0.0015)
+    parser.add_argument("--undulation-amplitude", type=float, default=2.0)
     args = parser.parse_args()
-    write_dataset(args.out, args.n_wells, args.rows, args.ps_ratio, args.seed)
+    write_dataset(args.out, args.n_wells, args.rows, args.ps_ratio, args.seed,
+                  args.field_mode, args.well_slope_noise, args.undulation_amplitude)
