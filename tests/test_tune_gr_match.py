@@ -9,7 +9,7 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 sys.path.insert(0, str(EXAMPLES))
 
 from generate_synthetic_data import generate_horizontal_well, generate_typewell
-from gr_match import DEFAULT_PARAMS, validate_params
+from geosteering.models.gr_match import DEFAULT_PARAMS, validate_params
 from tune_gr_match import choose_regularized, load_train, make_folds, score, valid_candidates
 
 
