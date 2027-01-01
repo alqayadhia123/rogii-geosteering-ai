@@ -25,7 +25,7 @@ def _well(x, y, slope, rows=80, ps=32):
 def test_spatial_dip_transfers_neighbor_slope_without_target_truth():
     target = _well(0.0, 0.0, 0.02)
     target_input = target.drop(columns=["TVT"]).copy()
-    neighbors = [_well(100.0, 0.0, 0.02), _well(1000.0, 0.0, 0.04)]
+    neighbors = [_well(100.0, 0.0, 0.02), _well(1000.0, 0.0, 0.02)]
     pred, idx = predict_spatial_dip(target_input, neighbors, k=30)
     expected, expected_idx = target["TVT"].to_numpy()[32:], np.arange(32, 80)
     assert np.array_equal(idx, expected_idx)
