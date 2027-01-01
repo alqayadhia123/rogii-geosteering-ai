@@ -30,6 +30,26 @@ For each fold, all other wells are training neighbors. Both `lin_top` and spatia
 
 في كل طية، تكون جميع الآبار الأخرى جيراناً تدريبيين. تُنشأ تنبؤات `lin_top` والميل المكاني قبل قراءة حقيقة البئر المحجوز لأغراض التقييم. تُسجّل RMSE لكل بئر ومتوسط RMSE بين الآبار ومعدل تفوق النموذج المكاني. وهذا اختبار وظيفي مضبوط على بيانات اصطناعية، وليس دليلاً على الصلاحية الجيولوجية أو الأداء على آبار حقيقية.
 
+## Observed synthetic results | النتائج الاصطناعية المرصودة
+
+The full 16-well, 500-row LOOW run (seed 2027, `k=100`) on CI commit `79701b3` reported:
+
+| Scenario | `lin_top` macro RMSE | Spatial macro RMSE | Spatial win rate |
+|---|---:|---:|---:|
+| Nonlinear field, slope noise 0.0015, undulation 2.0 | 1.8915167 | 2.2214749 | 37.5% |
+| Nonlinear field, zero slope noise, zero undulation | approximately 0 | 1.2419920 | 0% |
+
+The spatial model did not outperform the local baseline in either scenario. In the clean control, `lin_top` was effectively exact while spatial interpolation introduced error. These results do not support a claim of spatial predictive gain. Reproduce them with the two commands above; CI log: [run 53211639859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211639859).
+
+أظهر تشغيل LOOW الكامل على 16 بئراً و500 صف (البذرة 2027 و`k=100`) في commit `79701b3` النتائج التالية:
+
+| السيناريو | متوسط RMSE لـ `lin_top` | متوسط RMSE المكاني | معدل تفوق المكاني |
+|---|---:|---:|---:|
+| حقل غير خطي، ضوضاء ميل 0.0015، تموج 2.0 | 1.8915167 | 2.2214749 | 37.5% |
+| حقل غير خطي، بلا ضوضاء ميل وبلا تموج | يقارب الصفر | 1.2419920 | 0% |
+
+لم يتفوق النموذج المكاني على النموذج المحلي في أي من السيناريوهين. وفي الحالة النظيفة، كان `lin_top` دقيقاً عملياً، بينما أدخل الاستيفاء المكاني خطأً. لا تدعم هذه النتائج ادعاء وجود مكسب تنبؤي مكاني. يمكن إعادة إنتاجها بالأمرين أعلاه؛ وسجل CI: [التشغيل 53211639859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211639859).
+
 ## Limitations | القيود
 
 The model assumes local dip is spatially smooth and that wellhead distance is a useful proxy for geological similarity. It does not model faults, stratigraphic discontinuities, anisotropy, structural boundaries, or uncertainty. The synthetic generator's regional field and noise are explicit assumptions, not a calibrated geological process. Do not use it as a field predictor without lawful real-data validation and spatially blocked evaluation.
