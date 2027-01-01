@@ -84,6 +84,7 @@ Historical synthetic uploads and experiment bundles are preserved under `data/sy
 │   ├── baseline.py
 │   ├── check_dataset.py
 │   ├── cv_pf.py
+│   ├── cv_spatial_dip.py
 │   ├── evaluate.py
 │   ├── generate_synthetic_data.py
 │   ├── gr_match.py
