@@ -17,8 +17,14 @@ from generate_spatial_synthetic import generate_spatial_wells
 from geosteering.models import predict_spatial_dip, predict_well
 
 
-def run_cv(n_wells=16, rows=500, ps_ratio=0.4, seed=2027, k=100):
-    wells = generate_spatial_wells(n_wells, rows, ps_ratio, seed)
+def run_cv(
+    n_wells=16, rows=500, ps_ratio=0.4, seed=2027, k=100,
+    field_mode="nonlinear", well_slope_noise=0.0015, undulation_amplitude=2.0,
+):
+    wells = generate_spatial_wells(
+        n_wells, rows, ps_ratio, seed, field_mode,
+        well_slope_noise, undulation_amplitude,
+    )
     records = []
     for heldout_index, heldout in enumerate(wells):
         neighbors = [
@@ -27,7 +33,8 @@ def run_cv(n_wells=16, rows=500, ps_ratio=0.4, seed=2027, k=100):
             if index != heldout_index
         ]
         target = heldout["horizontal"]
-        baseline, baseline_idx = predict_well(target, method="lin_top", k=50)
+        # Use the same trailing-window length for both estimators.
+        baseline, baseline_idx = predict_well(target, method="lin_top", k=k)
         spatial, spatial_idx = predict_spatial_dip(
             target, neighbors, k=k, power=2.0, min_neighbors=3
         )
@@ -61,9 +68,15 @@ if __name__ == "__main__":
     parser.add_argument("--ps-ratio", type=float, default=0.4)
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--k", type=int, default=100)
+    parser.add_argument("--field-mode", choices=["nonlinear", "linear"], default="nonlinear")
+    parser.add_argument("--well-slope-noise", type=float, default=0.0015)
+    parser.add_argument("--undulation-amplitude", type=float, default=2.0)
     parser.add_argument("--out", default="spatial_cv_results.csv")
     args = parser.parse_args()
-    frame, summary = run_cv(args.n_wells, args.rows, args.ps_ratio, args.seed, args.k)
+    frame, summary = run_cv(
+        args.n_wells, args.rows, args.ps_ratio, args.seed, args.k,
+        args.field_mode, args.well_slope_noise, args.undulation_amplitude,
+    )
     frame.to_csv(args.out, index=False)
     print(frame.to_string(index=False))
     print("\nLOOW summary (synthetic only):")
