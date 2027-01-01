@@ -34,9 +34,9 @@ python examples/cv_vector_gradient.py --n-wells 16 --rows 500 --seed 2027 --k 10
 
 ## Observed synthetic results | النتائج الاصطناعية المرصودة
 
-The full experiment used 16 wells × 500 rows, four held-out 2×2 spatial blocks, 12 training wells per fold, PS ratio 0.4, `k=100`, `n_local=1000`, inverse-distance power 2, and measurement noise 0.2. Full-size runs were recorded by CI run [53214548422](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53214548422).
+The full experiment used 16 wells × 500 rows, four held-out 2×2 spatial blocks, 12 training wells per fold, PS ratio 0.4, `k=100`, `n_local=1000`, inverse-distance power 2, and measurement noise 0.2. Full-size runs were recorded by CI run [53214874249](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53214874249).
 
-استخدمت التجربة الكاملة 16 بئراً × 500 صف، وأربع كتل مكانية محجوزة بحجم 2×2، و12 بئراً تدريبياً في كل طية، ونسبة PS تساوي 0.4، و`k=100`، و`n_local=1000`، وقوة وزن عكسي للمسافة تساوي 2، وضوضاء قياس 0.2. سُجلت التشغيلات الكاملة في CI رقم [53214548422](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53214548422).
+استخدمت التجربة الكاملة 16 بئراً × 500 صف، وأربع كتل مكانية محجوزة بحجم 2×2، و12 بئراً تدريبياً في كل طية، ونسبة PS تساوي 0.4، و`k=100`، و`n_local=1000`، وقوة وزن عكسي للمسافة تساوي 2، وضوضاء قياس 0.2. سُجلت التشغيلات الكاملة في CI رقم [53214874249](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53214874249).
 
 | Scenario / السيناريو | Baseline macro RMSE | Raw-slope IDW macro RMSE | Vector-gradient macro RMSE | Vector win rate |
 |---|---:|---:|---:|---:|
@@ -51,6 +51,11 @@ On both nonlinear seeds, vector-gradient transfer reduced macro RMSE relative to
 These are positive results on this particular synthetic shared-surface generator only. The experiment uses two nonlinear seeds and one designed surface family; it does not establish robustness to faults, stratigraphic discontinuities, anisotropy, real well spacing, or geological uncertainty. No ROGII or field data were used.
 
 هذه نتائج إيجابية على مولّد اصطناعي محدد لسطح مشترك فقط. تستخدم التجربة بذرتين للحقل غير الخطي وعائلة سطح مصممة واحدة؛ ولا تثبت المتانة أمام الفوالق أو الانقطاعات الطباقية أو تفاوت الاتجاهات أو تباعد الآبار الحقيقي أو عدم اليقين الجيولوجي. لم تُستخدم أي بيانات ROGII أو بيانات ميدانية.
+
+
+A paired cluster bootstrap was computed from the retained per-well CSV artifact, resampling the four held-out spatial blocks (200,000 replicates, RNG seed 42). The mean per-well RMSE difference (baseline minus vector; positive favors vector) was 0.1321 for seed 2027, with a 95% interval of [-0.1353, 0.3994], and 0.2204 for seed 2028, with a 95% interval of [-0.0792, 0.5199]. Both intervals include zero. With only four spatial blocks, uncertainty remains substantial; the 75% per-well win rate is descriptive, not decisive statistical evidence.
+
+أُجري Bootstrap مقترن على مستوى الكتل باستخدام ملف النتائج المحفوظ، مع إعادة أخذ عينات من الكتل المكانية الأربع المحجوزة (200,000 تكرار، وبذرة RNG تساوي 42). بلغ متوسط فرق RMSE لكل بئر (خط الأساس ناقص المتجه؛ والقيمة الموجبة لصالح المتجه) 0.1321 للبذرة 2027، بفاصل 95% مقداره [-0.1353, 0.3994]، و0.2204 للبذرة 2028، بفاصل [-0.0792, 0.5199]. يشمل الفاصلان الصفر. ومع وجود أربع كتل مكانية فقط، يظل عدم اليقين كبيراً؛ ومعدل الفوز البالغ 75% وصفٌ للنتائج وليس دليلاً إحصائياً حاسماً.
 
 ## Evidence status | حالة الأدلة
 

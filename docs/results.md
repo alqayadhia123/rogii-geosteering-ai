@@ -107,3 +107,9 @@ On the two nonlinear seeds, vector-gradient transfer reduced macro RMSE and beat
 **Interpretation / التفسير:** this is a positive result for this shared-surface synthetic generator and these fixed settings only. It is not evidence of geological generalization, field performance, or ROGII compatibility. The study currently covers two nonlinear seeds and one designed surface family; broader field-like synthetic scenarios and lawful real-data validation remain open.
 
 **التفسير:** هذه نتيجة إيجابية لهذا المولّد الاصطناعي ذي السطح المشترك وهذه الإعدادات الثابتة فقط. وليست دليلاً على التعميم الجيولوجي أو الأداء الميداني أو التوافق مع ROGII. تغطي الدراسة حالياً بذرتين غير خطيتين وعائلة سطح مصممة واحدة؛ ولا تزال السيناريوهات الاصطناعية الأوسع والتحقق القانوني ببيانات حقيقية أعمالاً مفتوحة.
+
+## Statistical uncertainty | عدم اليقين الإحصائي
+
+A paired cluster bootstrap over the four held-out spatial blocks (200,000 replicates, RNG seed 42), using the retained per-well result tables, estimated baseline-minus-vector macro RMSE differences of 0.1321 (95% interval [-0.1353, 0.3994]) for seed 2027 and 0.2204 (95% interval [-0.0792, 0.5199]) for seed 2028. Both intervals include zero. Only four spatial blocks were available, so uncertainty is substantial; do not describe the 75% per-well win rate as statistically conclusive.
+
+أظهر Bootstrap عنقودي مقترن على الكتل المكانية الأربع المحجوزة (200,000 تكرار، وبذرة RNG تساوي 42)، باستخدام جداول النتائج المحفوظة لكل بئر، فروقاً مقدرة لمتوسط RMSE (خط الأساس ناقص المتجه) قدرها 0.1321 (فاصل 95%: [-0.1353, 0.3994]) للبذرة 2027، و0.2204 (فاصل 95%: [-0.0792, 0.5199]) للبذرة 2028. يشمل الفاصلان الصفر. لم تتوفر سوى أربع كتل مكانية، ولذلك يظل عدم اليقين كبيراً؛ ولا تصف معدل الفوز البالغ 75% بأنه حاسم إحصائياً.
