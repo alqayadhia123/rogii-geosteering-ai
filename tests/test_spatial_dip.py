@@ -60,3 +60,35 @@ def test_spatial_leave_one_well_out_runner_returns_finite_metrics():
     assert np.isfinite(per_well[["baseline_rmse", "spatial_rmse"]].to_numpy()).all()
     assert summary["wells"] == 6
     assert 0.0 <= summary["spatial_win_rate"] <= 1.0
+
+
+def test_nonlinear_spatial_field_and_zero_noise_control():
+    wells = generate_spatial_wells(
+        n_wells=9, rows=100, seed=23, field_mode="nonlinear",
+        well_slope_noise=0.0, undulation_amplitude=0.0,
+    )
+    regional = np.array([well["regional_slope"] for well in wells])
+    realized = np.array([well["well_slope"] for well in wells])
+    assert np.ptp(regional) > 0.0
+    assert np.allclose(realized, regional, atol=0.0, rtol=0.0)
+    assert all(well["field_mode"] == "nonlinear" for well in wells)
+
+
+def test_spatial_dip_enforces_minimum_neighbor_count():
+    target = _well(0.0, 0.0, 0.02).drop(columns=["TVT"])
+    neighbors = [_well(100.0, 0.0, 0.02), _well(200.0, 0.0, 0.02)]
+    with pytest.raises(ValueError, match="at least 3"):
+        predict_spatial_dip(target, neighbors, k=20, min_neighbors=3)
+
+
+def test_leave_one_well_out_uses_requested_equal_window_length():
+    from cv_spatial_dip import run_cv
+
+    per_well, summary = run_cv(
+        n_wells=6, rows=100, ps_ratio=0.4, seed=29, k=20,
+        field_mode="nonlinear", well_slope_noise=0.0,
+        undulation_amplitude=0.0,
+    )
+    assert len(per_well) == 6
+    assert summary["wells"] == 6
+    assert np.isfinite(per_well[["baseline_rmse", "spatial_rmse"]].to_numpy()).all()
