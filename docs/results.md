@@ -1,46 +1,69 @@
-# Results ledger
+# Results ledger | سجل النتائج
 
-## Verified repository results
+## Verified repository results | النتائج المثبتة في المستودع
 
 No model benchmark has yet been independently reproduced and recorded from a clean checkout in this repository. CI status and local execution status must be checked before marking any result as verified.
 
-## Historical user-provided synthetic figures (unverified)
+لم يُعَد حتى الآن إنتاج أي معيار أداء للنماذج بصورة مستقلة وتسجيله انطلاقاً من نسخة نظيفة من هذا المستودع. ويجب فحص حالة CI وحالة التشغيل المحلي قبل تصنيف أي نتيجة على أنها مثبتة.
 
-### Earlier small synthetic run
+## Historical user-provided synthetic figures (unverified) | أرقام اصطناعية تاريخية قدمها المستخدم (غير متحقق منها)
+
+### Earlier small synthetic run | تجربة اصطناعية صغيرة سابقة
 
 The following figures were supplied in project discussion and have not been independently reproduced:
 
-| Method | Reported RMSE | Status |
+الأرقام التالية وردت في نقاش المشروع ولم يُعَد إنتاجها بصورة مستقلة:
+
+| Method / الطريقة | Reported RMSE / RMSE المبلغ عنه | Status / الحالة |
 |---|---:|---|
-| last_tvt | 15.20 | User-provided; unverified |
-| flat_top | 17.59 | User-provided; unverified |
-| lin_top | 5.80 | User-provided; unverified |
+| last_tvt | 15.20 | User-provided; unverified / مقدمة من المستخدم؛ غير متحقق منها |
+| flat_top | 17.59 | User-provided; unverified / مقدمة من المستخدم؛ غير متحقق منها |
+| lin_top | 5.80 | User-provided; unverified / مقدمة من المستخدم؛ غير متحقق منها |
 
 These values were reported on 600 synthetic post-PS rows. The generator includes a linear dip component, so lin_top is structurally advantaged.
 
-### Later 20-well GR comparison
+أُبلغ عن هذه القيم على 600 صف اصطناعي بعد PS. ويتضمن المولّد مكوّناً خطياً للميل، ولذلك يتمتع نموذج lin_top بأفضلية بنيوية ناتجة عن طريقة إنشاء البيانات.
+
+### Later 20-well GR comparison | مقارنة GR اللاحقة على 20 بئراً
 
 A later project update supplied a comparison over 20 test wells and 6,000 post-PS rows:
 
-| Method | Reported overall RMSE | Median per-well RMSE | Worst-well RMSE |
+قدم تحديث لاحق للمشروع مقارنة شملت 20 بئر اختبار و6,000 صف بعد PS:
+
+| Method / الطريقة | Reported overall RMSE / RMSE الإجمالي المبلغ عنه | Median per-well RMSE / وسيط RMSE لكل بئر | Worst-well RMSE / RMSE أسوأ بئر |
 |---|---:|---:|---:|
 | last_tvt | 14.58 | 13.16 | 24.32 |
 | lin_top | 5.79 | 5.38 | 8.12 |
-| Legacy GR matching (window 30, search ±40) | 12.41 | 5.62 | 26.18 |
-| Regularized GR matching (window 60, search ±12, shift penalty) | 2.66 | 0.91 | 7.84 |
+| Legacy GR matching (window 30, search ±40) / مطابقة GR القديمة (نافذة 30، بحث ±40) | 12.41 | 5.62 | 26.18 |
+| Regularized GR matching (window 60, search ±12, shift penalty) / مطابقة GR المنتظمة (نافذة 60، بحث ±12، عقوبة الإزاحة) | 2.66 | 0.91 | 7.84 |
 
 The update also reports that regularized GR matching beat lin_top on 18 of 20 wells. All values in this subsection are **user-provided and unverified**: source prediction/truth files, exact seeds, frozen parameters, and execution logs were not available for independent audit. The parameter selection was reportedly performed after observing these test wells, so this is not an unbiased holdout estimate.
 
+ويذكر التحديث أيضاً أن مطابقة GR المنتظمة تفوقت على lin_top في 18 بئراً من أصل 20. جميع القيم في هذا القسم **مقدمة من المستخدم وغير متحقق منها**؛ إذ لم تتوفر ملفات التنبؤ والحقيقة الأصلية أو البذور الدقيقة أو المعاملات المجمدة أو سجلات التشغيل لإجراء تدقيق مستقل. كما ورد أن اختيار المعاملات تم بعد الاطلاع على آبار الاختبار هذه، ولذلك لا تمثل النتائج تقديراً غير متحيز لمجموعة اختبار محجوزة.
+
 See [GR-matching benchmark notes](gr_matching_benchmark.md) for interpretation, leakage cautions, and a reproduction protocol.
 
-## Evidence requirements
+راجع [ملاحظات معيار مطابقة GR](gr_matching_benchmark.md) للاطلاع على التفسير والتنبيهات المتعلقة بتسرب البيانات وبروتوكول إعادة الإنتاج.
+
+## Evidence requirements | متطلبات الأدلة
 
 Do not mark a result verified until the repository contains or references:
+
+لا تصنّف أي نتيجة على أنها مثبتة قبل أن يحتوي المستودع على العناصر التالية أو يشير إليها:
+
 - exact generator arguments and seed list;
+  معاملات المولّد الدقيقة وقائمة البذور؛
 - frozen model parameters;
+  معاملات النموذج المجمدة؛
 - command lines and code revision;
+  أوامر التشغيل وإصدار الشيفرة؛
 - prediction and truth artifact hashes;
+  بصمات ملفات التنبؤ والحقيقة؛
 - overall and per-well metrics from a reproducible run;
+  المقاييس الإجمالية ومقاييس كل بئر الناتجة عن تشغيل قابل لإعادة الإنتاج؛
 - evidence that tuning did not use final holdout wells.
+  دليل على أن ضبط المعاملات لم يستخدم آبار مجموعة الاختبار النهائية المحجوزة.
 
 These figures are synthetic only. They are not real-data results and do not demonstrate geological or competition performance.
+
+هذه الأرقام اصطناعية فقط. وليست نتائج على بيانات حقيقية، ولا تثبت الأداء الجيولوجي أو الأداء في المسابقات.
