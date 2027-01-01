@@ -50,6 +50,35 @@ The spatial model did not outperform the local baseline in either scenario. In t
 
 لم يتفوق النموذج المكاني على النموذج المحلي في أي من السيناريوهين. وفي الحالة النظيفة، كان `lin_top` دقيقاً عملياً، بينما أدخل الاستيفاء المكاني خطأً. لا تدعم هذه النتائج ادعاء وجود مكسب تنبؤي مكاني. يمكن إعادة إنتاجها بالأمرين أعلاه؛ وسجل CI: [التشغيل 53211639859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211639859).
 
+## Negative result and conceptual limitation | النتيجة السلبية والقيد المفاهيمي
+
+**Finding:** On this nonlinear synthetic generator, the inverse-distance-weighted transfer of raw per-well slopes did not improve over `lin_top`. This is a negative result for this model/generator combination, not proof that all spatial information is useless in real geology.
+
+**النتيجة:** في هذا المولّد الاصطناعي غير الخطي، لم يحقق نقل ميول الآبار الخام بوزن عكسي للمسافة تحسناً على `lin_top`. هذه نتيجة سلبية لهذا النموذج والمولّد، وليست برهاناً على انعدام فائدة المعلومات المكانية في الجيولوجيا الحقيقية.
+
+| Scenario / السيناريو | Baseline macro RMSE | Spatial macro RMSE | Spatial win rate |
+|---|---:|---:|---:|
+| Nonlinear + slope noise 0.0015 + undulation 2.0 / غير خطي مع ضوضاء وتموج | 1.8915167 | 2.2214749 | 37.5% |
+| Nonlinear, zero slope noise, zero undulation / غير خطي بلا ضوضاء أو تموج | approximately 0 | 1.2419920 | 0% |
+
+The full-size experiment used 16 wells × 500 rows, seed 2027, and equal `k=100` for both methods. Metrics were recorded by LOOW validation on CI commit `79701b3` ([run 53211639859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211639859)). The later PR head `5e7e762` passed the complete CI matrix on Python 3.10/3.11/3.12 ([run 53211857859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211857859)); this validates the current tests, not a rerun of the full-size metric table on that later commit.
+
+أُجريت التجربة الكاملة على 16 بئراً × 500 صف، بالبذرة 2027، وبنافذة موحّدة `k=100` للطريقتين. سُجلت المقاييس بتحقق ترك بئر واحد خارج التدريب (LOOW) على commit `79701b3` ([التشغيل 53211639859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211639859)). أما رأس PR الأحدث `5e7e762` فقد اجتاز مصفوفة CI كاملة على Python 3.10/3.11/3.12 ([التشغيل 53211857859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211857859))؛ وهذا يثبت اجتياز الاختبارات الحالية، وليس إعادة تشغيل جدول المقاييس الكامل على ذلك الـ commit الأحدث.
+
+### Why raw-slope IDW is conceptually limited | لماذا يُعدّ IDW على الميل الخام محدوداً مفاهيمياً
+
+For well (i), `slope_i = d(TopZ)/d(MD_i)` is a directional derivative along that well's trajectory. Wells with different azimuths therefore contribute derivatives along different directions; directly averaging these scalars with IDW mixes quantities that are not directionally equivalent.
+
+بالنسبة إلى البئر (i)، فإن `slope_i = d(TopZ)/d(MD_i)` مشتقة اتجاهية على مسار ذلك البئر. لذلك تسهم الآبار ذات السمت المختلف بمشتقات على اتجاهات مختلفة؛ ومتوسط هذه القيم العددية مباشرةً باستخدام IDW يخلط كميات غير متكافئة اتجاهياً.
+
+A future vector-gradient experiment would need to estimate ((g_x,g_y)=(\partial TopZ/\partial x,\partial TopZ/\partial y)) locally for each neighbor, aggregate the components, then project the resulting gradient onto the target well's horizontal direction. That alternative has **not** been implemented or tested here; it must be evaluated against the same local baseline with spatially blocked validation before any claim of added value.
+
+يتطلب أي اختبار مستقبلي للتدرج المتجهي تقدير ((g_x,g_y)=(\partial TopZ/\partial x,\partial TopZ/\partial y)) محلياً لكل بئر جار، ثم تجميع المركبتين وإسقاط التدرج الناتج على الاتجاه الأفقي للبئر الهدف. **لم يُنفّذ هذا البديل ولم يُختبر** هنا؛ ويجب تقييمه مقابل خط الأساس المحلي نفسه وباستخدام تحقق مكاني محجوب قبل ادعاء أي قيمة إضافية.
+
+**Disposition | القرار:** retain this implementation only as an experimental, documented negative result. Do not promote it as a predictive improvement or use it as a field predictor.
+
+**القرار:** يُحتفظ بهذا التنفيذ بوصفه تجربة موثقة بنتيجة سلبية فقط. لا يُعتمد بوصفه تحسيناً تنبؤياً ولا يُستخدم للتنبؤ الميداني.
+
 ## Limitations | القيود
 
 The model assumes local dip is spatially smooth and that wellhead distance is a useful proxy for geological similarity. It does not model faults, stratigraphic discontinuities, anisotropy, structural boundaries, or uncertainty. The synthetic generator's regional field and noise are explicit assumptions, not a calibrated geological process. Do not use it as a field predictor without lawful real-data validation and spatially blocked evaluation.
