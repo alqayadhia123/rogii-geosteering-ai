@@ -28,19 +28,35 @@ DEFAULTS = dict(
 
 
 def _ma(x, window):
-    """Centered moving average; fill isolated NaNs with the finite mean."""
+    """Centered moving average for finite reference signals."""
+    x = np.asarray(x, dtype=float)
+    if x.ndim != 1 or not np.isfinite(x).all():
+        raise ValueError("moving-average reference signal must be finite and one-dimensional")
+    if len(x) == 0 or window <= 1:
+        return x.copy()
+    window = min(int(window), len(x))
+    return np.convolve(x, np.ones(window) / window, mode="same")
+
+
+def _causal_ma_finite(x, window):
+    """Trailing finite-only mean; preserves missing rows and never looks ahead."""
     x = np.asarray(x, dtype=float)
     if x.ndim != 1:
         raise ValueError("moving-average input must be one-dimensional")
     if len(x) == 0 or window <= 1:
         return x.copy()
-    window = min(int(window), len(x))
     finite = np.isfinite(x)
-    if not finite.any():
-        raise ValueError("cannot smooth an all-NaN signal")
-    fill = float(np.mean(x[finite]))
-    clean = np.where(finite, x, fill)
-    return np.convolve(clean, np.ones(window) / window, mode="same")
+    values = np.where(finite, x, 0.0)
+    sums = np.r_[0.0, np.cumsum(values)]
+    counts = np.r_[0, np.cumsum(finite.astype(np.int64))]
+    ends = np.arange(1, len(x) + 1)
+    starts = np.maximum(0, ends - int(window))
+    window_sums = sums[ends] - sums[starts]
+    window_counts = counts[ends] - counts[starts]
+    out = np.full(len(x), np.nan, dtype=float)
+    valid = window_counts > 0
+    out[valid] = window_sums[valid] / window_counts[valid]
+    return out
 
 
 def _z(x, mean, std):
@@ -128,11 +144,13 @@ def pf_well(hw, tw, smooth=True, **kw):
         raise ValueError("typewell TVT/GR must be finite, have >=2 rows, and TVT must strictly increase")
 
     hw_gr = hw["GR"].to_numpy(dtype=float)
-    if not np.isfinite(hw_gr).all():
-        raise ValueError("horizontal-well GR must be finite")
+    if np.isinf(hw_gr).any():
+        raise ValueError("horizontal-well GR must not contain +/-Inf")
+    if not np.isfinite(hw_gr[:last_i + 1]).all():
+        raise ValueError("visible pre-PS horizontal-well GR must be finite for calibration")
 
     tw_gr = _ma(tw_gr_raw, 3)
-    gr = _ma(hw_gr, params["smooth_gr"])
+    gr = _causal_ma_finite(hw_gr, params["smooth_gr"])
     known_idx = np.flatnonzero(known)[-params["calib_rows"]:]
     visible_tvt = hw["TVT_input"].to_numpy(dtype=float)[known_idx]
     if not np.isfinite(visible_tvt).all():
@@ -176,16 +194,21 @@ def pf_well(hw, tw, smooth=True, **kw):
             jumps = rng.random(n) < jump_prob
             particles = particles + jumps * rng.normal(0.0, jump_scale, n)
 
-        observation = float(np.mean(hw_z[rows]))
-        predicted_gr = np.interp(particles, tw_t, tw_z)
-        log_likelihood = -0.5 * ((observation - predicted_gr) / params["obs_sigma"]) ** 2
-        log_likelihood -= np.max(log_likelihood)
-        weights *= np.exp(log_likelihood)
-        total = float(weights.sum())
-        if total <= 0 or not np.isfinite(total):
-            weights.fill(1.0 / n)
-        else:
-            weights /= total
+        observed = hw_z[rows]
+        observed = observed[np.isfinite(observed)]
+        if observed.size:
+            observation = float(np.mean(observed))
+            predicted_gr = np.interp(particles, tw_t, tw_z)
+            log_likelihood = -0.5 * ((observation - predicted_gr) / params["obs_sigma"]) ** 2
+            log_likelihood -= np.max(log_likelihood)
+            weights *= np.exp(log_likelihood)
+            total = float(weights.sum())
+            if total <= 0 or not np.isfinite(total):
+                weights.fill(1.0 / n)
+            else:
+                weights /= total
+        # An all-missing observation bin contributes no likelihood update.
+        # The state still propagates under the motion model.
 
         filtered_particles.append(particles.copy())
         filtered_weights.append(weights.copy())
