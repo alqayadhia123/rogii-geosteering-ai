@@ -39,3 +39,8 @@ jobs:
         run: |
           python examples/generate_synthetic_data.py --out data/
           python examples/check_dataset.py data/
+      - name: Run full spatial dip ablations (Python 3.11)
+        if: matrix.python-version == '3.11'
+        run: |
+          python examples/cv_spatial_dip.py --n-wells 16 --rows 500 --seed 2027 --k 100 --field-mode nonlinear --well-slope-noise 0.0015 --undulation-amplitude 2.0 --out spatial_cv_nonlinear.csv
+          python examples/cv_spatial_dip.py --n-wells 16 --rows 500 --seed 2027 --k 100 --field-mode nonlinear --well-slope-noise 0 --undulation-amplitude 0 --out spatial_cv_no_noise.csv
