@@ -39,6 +39,45 @@ jobs:
         run: |
           python examples/generate_synthetic_data.py --out data/
           python examples/check_dataset.py data/
+      - name: Validate committed sample fixture and truth-file policy
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import numpy as np
+          import pandas as pd
+
+          root = Path("examples/sample_data")
+          train = pd.read_csv(root / "train/train0001__horizontal_well.csv")
+          test = pd.read_csv(root / "test/test0001__horizontal_well.csv")
+          submission = pd.read_csv(root / "sample_submission.csv")
+          typewell = pd.read_csv(root / "test/test0001__typewell.csv")
+
+          assert len(train) == 50 and len(test) == 50
+          assert {"TVT", "GR", "TVT_input"}.issubset(train.columns)
+          assert not ({"TVT", "ANCC", "ASTNU", "ASTNL", "EGFDU", "EGFDL", "BUDA"} & set(test.columns))
+          assert test["TVT_input"].iloc[:20].notna().all()
+          assert test["TVT_input"].iloc[20:].isna().all()
+          assert len(submission) == 30
+          assert submission["id"].is_unique
+          assert submission["id"].tolist() == [f"test0001_{i}" for i in range(20, 50)]
+          assert {"TVT", "GR", "Geology"}.issubset(typewell.columns)
+          assert np.isfinite(typewell[["TVT", "GR"]].to_numpy(dtype=float)).all()
+          assert np.all(np.diff(typewell["TVT"].to_numpy(dtype=float)) > 0)
+          print("Committed sample fixture contract passed.")
+          PY
+          git check-ignore -q examples/sample_data/test_truth.csv
+          if git ls-files --error-unmatch examples/sample_data/test_truth.csv >/dev/null 2>&1; then
+            echo "Local truth file must not be tracked."
+            exit 1
+          fi
+      - name: Smoke-test generator, baseline, GR matching, and evaluation
+        run: |
+          python examples/generate_synthetic_data.py --out /tmp/rogii_sample_ci --n-train 1 --n-test 1 --rows 50 --ps-ratio 0.4
+          python examples/check_dataset.py /tmp/rogii_sample_ci --n-train 1 --n-test 1 --rows 50 --ps-ratio 0.4
+          python examples/baseline.py --data /tmp/rogii_sample_ci --method lin_top --out /tmp/sample_baseline.csv
+          python examples/gr_match.py --data /tmp/rogii_sample_ci --out /tmp/sample_gr.csv
+          python examples/evaluate.py --pred /tmp/sample_baseline.csv --truth /tmp/rogii_sample_ci/test_truth.csv
+          python examples/evaluate.py --pred /tmp/sample_gr.csv --truth /tmp/rogii_sample_ci/test_truth.csv
       - name: Run full spatial dip ablations (Python 3.11)
         if: matrix.python-version == '3.11'
         run: |

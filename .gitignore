@@ -7,6 +7,7 @@
 data/*.csv
 data/**/*.csv
 data/test_truth.csv
+examples/sample_data/test_truth.csv
 *.parquet
 *.feather
 
