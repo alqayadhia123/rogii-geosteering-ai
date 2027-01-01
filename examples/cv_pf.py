@@ -80,8 +80,102 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def load_cases_split(train_dir, min_eval):
+    """Load separated inputs/truth bundles without exposing truth to the model."""
+    root = pathlib.Path(train_dir)
+    input_dir, truth_dir = root / "inputs", root / "truth"
+    horizontal_files = sorted(input_dir.glob(f"*{HW_SUFFIX}"))
+    if not horizontal_files:
+        raise ValueError(f"no *{HW_SUFFIX} files found in {input_dir}")
+
+    cases, file_hashes = [], {}
+    for hp in horizontal_files:
+        well = hp.name[:-len(HW_SUFFIX)]
+        tp = input_dir / f"{well}{TW_SUFFIX}"
+        yp = truth_dir / f"{well}__truth.csv"
+        if not tp.is_file() or not yp.is_file():
+            raise ValueError(f"{well}: missing paired typewell or truth file")
+
+        hw, tw, truth_frame = pd.read_csv(hp), pd.read_csv(tp), pd.read_csv(yp)
+        if {TRUE_COL, "true_tvt"} & set(hw.columns):
+            raise ValueError(f"{hp.name}: predictor input contains a truth column")
+        for col in ("GR", "TVT_input"):
+            if col not in hw.columns:
+                raise ValueError(f"{hp.name}: missing column {col!r}")
+        for col in ("TVT", "GR"):
+            if col not in tw.columns:
+                raise ValueError(f"{tp.name}: missing column {col!r}")
+        if not {"row", "true_tvt"}.issubset(truth_frame.columns):
+            raise ValueError(f"{yp.name}: requires row,true_tvt columns")
+
+        input_tvt = hw["TVT_input"].to_numpy(dtype=float)
+        if np.isinf(input_tvt).any():
+            raise ValueError(f"{hp.name}: TVT_input contains +/-Inf")
+        known = np.isfinite(input_tvt)
+        cut = int(known.sum())
+        if cut == 0 or not known[:cut].all() or known[cut:].any():
+            raise ValueError(f"{well}: TVT_input must be a contiguous known prefix followed by NaN")
+        if cut < 100 or len(hw) - cut < min_eval:
+            continue
+
+        gr_values = hw["GR"].to_numpy(dtype=float)
+        if np.isinf(gr_values).any():
+            raise ValueError(f"{hp.name}: GR contains +/-Inf")
+        if not np.isfinite(gr_values[:cut]).all():
+            raise ValueError(f"{hp.name}: visible pre-PS GR must be finite for calibration")
+        typewell_values = tw[["TVT", "GR"]].to_numpy(dtype=float)
+        if not np.isfinite(typewell_values).all():
+            raise ValueError(f"{tp.name}: TVT/GR contains non-finite values")
+        sorted_twt = np.sort(typewell_values[:, 0])
+        if len(sorted_twt) < 2 or not np.all(np.diff(sorted_twt) > 0):
+            raise ValueError(f"{tp.name}: TVT must be strictly increasing without duplicates")
+
+        row_values = truth_frame["row"].to_numpy(dtype=float)
+        if (not np.isfinite(row_values).all()
+                or not np.equal(row_values, np.floor(row_values)).all()):
+            raise ValueError(f"{yp.name}: row values must be finite integers")
+        rows = row_values.astype(int)
+        expected_rows = np.arange(cut, len(hw), dtype=int)
+        if not np.array_equal(rows, expected_rows):
+            raise ValueError(f"{well}: truth rows do not exactly match the TVT_input forecast interval")
+        y = truth_frame["true_tvt"].to_numpy(dtype=float)
+        valid_y = np.isfinite(y)
+        if int(valid_y.sum()) < min_eval:
+            continue
+
+        file_hashes[hp.name] = sha256_file(hp)
+        file_hashes[tp.name] = sha256_file(tp)
+        file_hashes[yp.name] = sha256_file(yp)
+        eval_gap = gr_gap_stats(gr_values[cut:])
+        visible_gap = gr_gap_stats(gr_values[:cut])
+        cases.append({
+            "well": well,
+            "start": float(cut / len(hw)),
+            "cut": cut,
+            "hw": hw[["TVT_input", "GR"]].copy(),
+            "tw": tw,
+            "y": y,
+            "valid_y": valid_y,
+            "n_eval": int(valid_y.sum()),
+            "gr_miss_eval": eval_gap["miss_rate"],
+            "gr_max_gap_eval": eval_gap["max_gap"],
+            "gr_mean_gap_eval": eval_gap["mean_gap"],
+            "gr_n_gaps_eval": eval_gap["n_gaps"],
+            "gr_miss_visible": visible_gap["miss_rate"],
+            "gr_max_gap_visible": visible_gap["max_gap"],
+            "gr_mean_gap_visible": visible_gap["mean_gap"],
+            "gr_n_gaps_visible": visible_gap["n_gaps"],
+        })
+
+    if not cases:
+        raise ValueError("no usable split-layout cases")
+    return cases, file_hashes
+
+
 def load_cases(train_dir, starts, min_eval):
     root = pathlib.Path(train_dir)
+    if (root / "inputs").is_dir() and (root / "truth").is_dir():
+        return load_cases_split(root, min_eval)
     horizontal_files = sorted(root.glob(f"*{HW_SUFFIX}"))
     if not horizontal_files:
         raise ValueError(f"no *{HW_SUFFIX} files found in {root}")
@@ -111,8 +205,12 @@ def load_cases(train_dir, starts, min_eval):
         # remain complete.
         if np.isinf(gr_values).any():
             raise ValueError(f"{hp.name}: GR contains +/-Inf")
-        if not np.isfinite(tw[["TVT", "GR"]].to_numpy(dtype=float)).all():
+        typewell_values = tw[["TVT", "GR"]].to_numpy(dtype=float)
+        if not np.isfinite(typewell_values).all():
             raise ValueError(f"{tp.name}: TVT/GR contains non-finite values")
+        sorted_twt = np.sort(typewell_values[:, 0])
+        if len(sorted_twt) < 2 or not np.all(np.diff(sorted_twt) > 0):
+            raise ValueError(f"{tp.name}: TVT must be strictly increasing without duplicates")
 
         file_hashes[hp.name] = sha256_file(hp)
         file_hashes[tp.name] = sha256_file(tp)
@@ -134,7 +232,7 @@ def load_cases(train_dir, starts, min_eval):
                     f"{hp.name}: visible pre-PS GR must be finite for calibration"
                 )
 
-            case_hw = hw.copy()
+            case_hw = hw[["GR"]].copy()
             case_hw["TVT_input"] = np.where(
                 np.arange(len(case_hw)) < cut, truth, np.nan
             )
