@@ -41,6 +41,7 @@ source .venv/bin/activate
 # Windows PowerShell: .venv\\Scripts\\Activate.ps1
 
 pip install -r requirements.txt
+pip install -e .
 python examples/generate_synthetic_data.py --out data/
 python examples/check_dataset.py data/
 python examples/baseline.py --data data/ --method lin_top --out submission_baseline.csv
