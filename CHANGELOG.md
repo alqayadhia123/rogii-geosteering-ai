@@ -12,7 +12,8 @@ All notable project changes will be documented here. This file records repositor
 - Synthetic dataset generator, structural checks, baseline methods, GR matching, particle-filter experiments, and well-grouped validation.
 - GitHub Actions test matrix for Python 3.10, 3.11, and 3.12 (pending merge of the CI hardening pull request).
 - Citation metadata in `CITATION.cff`.
-- Installable `geosteering` package APIs for Baseline, GR Matching, and Particle Filter; legacy example import paths retained.
+- Installable `geosteering` package APIs for Baseline, GR Matching, Particle Filter, and spatial dip transfer; legacy example import paths retained.
+- Spatially correlated synthetic multi-well generator and leave-one-well-out spatial dip evaluation.
 
 - ملف README ووثائق بحثية باللغتين الإنجليزية والعربية.
 - مولّد بيانات اصطناعية، وفحوص بنيوية، وطرق أساسية، ومطابقة GR، وتجارب مرشح الجسيمات، وتحقق مجمّع حسب البئر.
