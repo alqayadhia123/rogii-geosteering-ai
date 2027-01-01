@@ -78,6 +78,7 @@ Historical synthetic uploads and experiment bundles are preserved under `data/sy
 │   ├── gr_matching_benchmark.md
 │   ├── methodology.md
 │   ├── particle_filter_missing_gr.md
+│   ├── spatial_dip.md
 │   └── results.md
 ├── examples/
 │   ├── baseline.py
