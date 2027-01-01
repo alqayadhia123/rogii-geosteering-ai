@@ -87,6 +87,7 @@ Historical synthetic uploads and experiment bundles are preserved under `data/sy
 │   ├── cv_spatial_dip.py
 │   ├── evaluate.py
 │   ├── generate_synthetic_data.py
+│   ├── generate_spatial_synthetic.py
 │   ├── gr_match.py
 │   ├── gr_match_legacy.py
 │   ├── particle_filter.py (backward-compatible import shim)
