@@ -16,7 +16,7 @@ All notable project changes will be documented here. This file records repositor
 - ملف README ووثائق بحثية باللغتين الإنجليزية والعربية.
 - مولّد بيانات اصطناعية، وفحوص بنيوية، وطرق أساسية، ومطابقة GR، وتجارب مرشح الجسيمات، وتحقق مجمّع حسب البئر.
 - مصفوفة اختبارات GitHub Actions لإصدارات Python 3.10 و3.11 و3.12 (بانتظار دمج طلب تحسين CI).
-- بيانات الاستشهاد في `CITATION.cff`.
+- بيانات الاستشهاد في `CITATION.cff`.\n- واجهات حزمة `geosteering` القابلة للتثبيت لنماذج Baseline وGR Matching وParticle Filter، مع الحفاظ على مسارات الاستيراد القديمة في مجلد الأمثلة.
 
 ### Evidence and limitations | الأدلة والقيود
 
