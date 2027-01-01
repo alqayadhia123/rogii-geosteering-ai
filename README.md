@@ -36,12 +36,14 @@ pytest -q
 
 The evaluation command reads the local truth file only after predictions have been generated. Neither prediction script reads `test_truth.csv`.
 
+Historical synthetic uploads and experiment bundles are preserved under `data/synthetic_uploads/`; exact duplicate root ZIP copies were removed. Browser screenshots are under `docs/assets/screenshots/`. See `data/synthetic_uploads/MANIFEST.csv` for original paths, Git blob hashes, and byte sizes.
+
 ## Repository layout
 
 ```text
 .
 ├── .github/workflows/tests.yml
-├── data/                       # generated locally; CSV files are ignored
+├── data/                       # local generated data and archived synthetic uploads
 ├── docs/
 │   ├── baseline.md
 │   ├── evaluation.md
@@ -55,7 +57,6 @@ The evaluation command reads the local truth file only after predictions have be
 │   ├── generate_synthetic_data.py
 │   └── gr_match.py
 ├── src/geosteering/
-├── tests/
 └── tests/
 ```
 
