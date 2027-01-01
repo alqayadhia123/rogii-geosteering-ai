@@ -11,7 +11,7 @@ All notable project changes will be documented here. This file records repositor
 - Bilingual English/Arabic README and research documentation.
 - Synthetic dataset generator, structural checks, baseline methods, GR matching, particle-filter experiments, and well-grouped validation.
 - GitHub Actions test matrix for Python 3.10, 3.11, and 3.12 (pending merge of the CI hardening pull request).
-- Citation metadata in `CITATION.cff`.
+- Citation metadata in `CITATION.cff`.\n- Installable `geosteering` package APIs for Baseline, GR Matching, and Particle Filter; legacy example import paths retained.
 
 - ملف README ووثائق بحثية باللغتين الإنجليزية والعربية.
 - مولّد بيانات اصطناعية، وفحوص بنيوية، وطرق أساسية، ومطابقة GR، وتجارب مرشح الجسيمات، وتحقق مجمّع حسب البئر.
