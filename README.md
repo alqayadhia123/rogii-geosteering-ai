@@ -24,6 +24,7 @@ A reproducible, research-oriented scaffold for experimenting with wellbore TVT p
 - نموذج هندسي أساسي مستوحى من الفيزياء: الشيفرة المصدرية متوفرة.
 - تصحيح المطابقة بين GR وTypewell: الشيفرة المصدرية متوفرة.
 - تجربة مرشح الجسيمات والتحقق المجمّع حسب البئر: الشيفرة المصدرية متوفرة.
+- نموذج نقل الميل المكاني مع مولّد غير خطي واختبارات LOOW وضوابط بلا ضوضاء: الشيفرة المصدرية متوفرة.
 - التقييم المحلي والفحوص البنيوية: الشيفرة المصدرية متوفرة.
 - التحقق على بيانات حقيقية والتعميم الجيولوجي: **لم يثبتا بعد**.
 - قيم RMSE الاصطناعية التاريخية: توضيحية ومقدمة من المستخدم، ولم يُعَد إنتاجها بصورة مستقلة في هذا المستودع.
@@ -129,7 +130,7 @@ The spatial dip-transfer baseline is exposed as `geosteering.predict_spatial_dip
 
 The reusable particle-filter implementation is in `src/geosteering/models/particle_filter.py` and is exposed as `geosteering.models.pf_well` / `geosteering.pf_well`. `examples/particle_filter.py` remains a backward-compatible import shim. Nested well-grouped validation is in `examples/cv_pf.py`. Validation accepts both paired legacy files and separated `inputs/` + `truth/` bundles. NaN GR is supported only in the hidden/evaluation interval; original missing rows remain missing after causal smoothing, the visible calibration prefix and typewell must be finite, and infinite GR values are rejected. Fully missing evaluation bins skip the GR likelihood update and continue under the motion model.
 
-يتوفر نموذج نقل الميل المكاني عبر `geosteering.predict_spatial_dip`. ويقدّر ميول TopZ بالنسبة إلى MD في الآبار المجاورة باستخدام أوزان عكسية للمسافة. شغّل `python examples/cv_spatial_dip.py` لتنفيذ تحقق ترك بئر واحد خارج التدريب على حقل اصطناعي ذي ترابط مكاني؛ وتظل حقيقة ما بعد PS للبئر المحجوز خارج مدخلات التنبؤ. راجع [منهجية الميل المكاني](docs/spatial_dip.md). هذا النموذج إثبات وظيفي اصطناعي فقط، وليس نموذجاً جيولوجياً تم التحقق منه.
+يتوفر نموذج نقل الميل المكاني عبر `geosteering.predict_spatial_dip`. ويستخدم مولّد البيانات حقلاً مكانياً غير خطي افتراضياً، مع اختبارات لضوضاء الميل وحالة بلا ضوضاء. ويقدّر النموذج ميول TopZ بالنسبة إلى MD في الآبار المجاورة باستخدام أوزان عكسية للمسافة. شغّل `python examples/cv_spatial_dip.py` لتنفيذ تحقق ترك بئر واحد خارج التدريب على حقل اصطناعي ذي ترابط مكاني؛ وتظل حقيقة ما بعد PS للبئر المحجوز خارج مدخلات التنبؤ. راجع [منهجية الميل المكاني](docs/spatial_dip.md). هذا النموذج إثبات وظيفي اصطناعي فقط، وليس نموذجاً جيولوجياً تم التحقق منه.
 
 التنفيذ القابل لإعادة الاستخدام لمرشح الجسيمات موجود في `src/geosteering/models/particle_filter.py`، وتتوفر واجهته عبر `geosteering.models.pf_well` و`geosteering.pf_well`. بقي `examples/particle_filter.py` كواجهة استيراد للتوافق مع المسارات القديمة، بينما يوجد التحقق المتداخل والمجمّع حسب البئر في `examples/cv_pf.py`. يدعم التحقق ملفات الآبار المقترنة بالتنسيق السابق، وكذلك حزم البيانات المفصولة إلى `inputs/` و`truth/`. يُسمح بقيم GR المفقودة (NaN) في منطقة التقييم/الجزء المخفي فقط. تبقى الصفوف الأصلية المفقودة مفقودة بعد التنعيم السببي، ويجب أن تكون بادئة المعايرة المرئية وبيانات Typewell منتهية عددياً، كما تُرفض قيم GR اللانهائية. عند فقدان GR بالكامل في نافذة تقييم، يُتخطى تحديث الترجيح المعتمد على GR ويستمر المرشح وفق نموذج الحركة.
 
