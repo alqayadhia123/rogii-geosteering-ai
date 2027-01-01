@@ -1,0 +1,29 @@
+# Local datasets and labels — never publish
+data/*.csv
+data/**/*.csv
+data/test_truth.csv
+*.parquet
+*.feather
+
+# Predictions and experiment outputs
+submission*.csv
+outputs/
+*.log
+kaggle/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.env
+
+# Notebook/runtime
+.ipynb_checkpoints/
+.DS_Store
