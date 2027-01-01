@@ -40,7 +40,7 @@ def validate_params(params):
         if isinstance(value, bool) or not isinstance(value, Real) or not np.isfinite(value):
             raise ValueError(f"{key} must be a finite number")
         if not lo <= value <= hi:
-            raise ValueError(f"{key}={value} outside [{lo}, {hi}]")
+            raise ValueError(f"{key} must be within [{lo}, {hi}]; got {value}")
         if key in {"win", "smooth"} and not isinstance(value, Integral):
             raise ValueError(f"{key} must be an integer")
 
