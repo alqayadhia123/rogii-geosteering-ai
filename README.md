@@ -86,7 +86,7 @@ Historical synthetic uploads and experiment bundles are preserved under `data/sy
 │   ├── generate_synthetic_data.py
 │   ├── gr_match.py
 │   ├── gr_match_legacy.py
-│   ├── particle_filter.py
+│   ├── particle_filter.py (backward-compatible import shim)
 │   └── tune_gr_match.py
 ├── src/geosteering/
 └── tests/
@@ -122,7 +122,7 @@ The `data/` directory contains locally generated data; local CSV datasets and tr
 
 The reusable particle-filter implementation is in `src/geosteering/models/particle_filter.py` and is exposed as `geosteering.models.pf_well` / `geosteering.pf_well`. `examples/particle_filter.py` remains a backward-compatible import shim. Nested well-grouped validation is in `examples/cv_pf.py`. Validation accepts both paired legacy files and separated `inputs/` + `truth/` bundles. NaN GR is supported only in the hidden/evaluation interval; original missing rows remain missing after causal smoothing, the visible calibration prefix and typewell must be finite, and infinite GR values are rejected. Fully missing evaluation bins skip the GR likelihood update and continue under the motion model.
 
-التنفيذ التجريبي لمرشح الجسيمات موجود في `examples/particle_filter.py`، مع تحقق متداخل ومجمّع حسب البئر في `examples/cv_pf.py`. يدعم التحقق ملفات الآبار المقترنة بالتنسيق السابق، وكذلك حزم البيانات المفصولة إلى `inputs/` و`truth/`. يُسمح بقيم GR المفقودة (NaN) في منطقة التقييم/الجزء المخفي فقط. تبقى الصفوف الأصلية المفقودة مفقودة بعد التنعيم السببي، ويجب أن تكون بادئة المعايرة المرئية وبيانات Typewell منتهية عددياً، كما تُرفض قيم GR اللانهائية. عند فقدان GR بالكامل في نافذة تقييم، يُتخطى تحديث الترجيح المعتمد على GR ويستمر المرشح وفق نموذج الحركة.
+التنفيذ القابل لإعادة الاستخدام لمرشح الجسيمات موجود في `src/geosteering/models/particle_filter.py`، وتتوفر واجهته عبر `geosteering.models.pf_well` و`geosteering.pf_well`. بقي `examples/particle_filter.py` كواجهة استيراد للتوافق مع المسارات القديمة، بينما يوجد التحقق المتداخل والمجمّع حسب البئر في `examples/cv_pf.py`. يدعم التحقق ملفات الآبار المقترنة بالتنسيق السابق، وكذلك حزم البيانات المفصولة إلى `inputs/` و`truth/`. يُسمح بقيم GR المفقودة (NaN) في منطقة التقييم/الجزء المخفي فقط. تبقى الصفوف الأصلية المفقودة مفقودة بعد التنعيم السببي، ويجب أن تكون بادئة المعايرة المرئية وبيانات Typewell منتهية عددياً، كما تُرفض قيم GR اللانهائية. عند فقدان GR بالكامل في نافذة تقييم، يُتخطى تحديث الترجيح المعتمد على GR ويستمر المرشح وفق نموذج الحركة.
 
 `smooth=False` is the forward-filter estimate. `smooth=True` uses FFBSi fixed-interval smoothing and is retrospective (non-causal). See [missing-GR policy and tests](docs/particle_filter_missing_gr.md). These are synthetic research experiments, not evidence of field validation.
 
