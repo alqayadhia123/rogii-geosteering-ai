@@ -154,6 +154,18 @@ Do not commit real well logs, competition data, derived competition data, privat
 
 يُمنع رفع سجلات الآبار الحقيقية أو بيانات المسابقات أو البيانات المشتقة منها أو البيانات الخاصة أو التنبؤات المحلية أو ملف `test_truth.csv`. قواعد `.gitignore` احترازية فقط؛ لذلك افحص ناتج `git status --ignored` والفرق المرحلي (staged diff) قبل أي عملية commit.
 
+## Citation | الاستشهاد
+
+Citation metadata is provided in [CITATION.cff](CITATION.cff). Please cite the software if it contributes to published research.
+
+تتوفر بيانات الاستشهاد في [CITATION.cff](CITATION.cff). يرجى الاستشهاد بالبرنامج إذا أسهم في بحث منشور.
+
+## Changelog | سجل التغييرات
+
+See [CHANGELOG.md](CHANGELOG.md) for repository changes and evidence limitations.
+
+راجع [CHANGELOG.md](CHANGELOG.md) للاطلاع على تغييرات المستودع وحدود الأدلة.
+
 ## License | الترخيص
 
 See [LICENSE](LICENSE).
