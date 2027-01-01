@@ -96,12 +96,18 @@ def generate_spatial_wells(
     return result
 
 
-def write_dataset(out_dir, n_wells=16, rows=500, ps_ratio=0.4, seed=2027):
+def write_dataset(
+    out_dir, n_wells=16, rows=500, ps_ratio=0.4, seed=2027,
+    field_mode="nonlinear", well_slope_noise=0.0015, undulation_amplitude=2.0,
+):
     out = Path(out_dir)
     inputs, train, truth = out / "inputs", out / "train", out / "truth"
     for folder in (inputs, train, truth):
         folder.mkdir(parents=True, exist_ok=True)
-    wells = generate_spatial_wells(n_wells, rows, ps_ratio, seed)
+    wells = generate_spatial_wells(
+        n_wells, rows, ps_ratio, seed, field_mode,
+        well_slope_noise, undulation_amplitude,
+    )
     for item in wells:
         wid = item["well_id"]
         item["typewell"].to_csv(inputs / f"{wid}__typewell.csv", index=False)
