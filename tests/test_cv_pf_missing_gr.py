@@ -21,7 +21,7 @@ def _write_pair(root, gap=None, visible_gap=False, infinite=False):
     elif infinite:
         hw.loc[cut + 2, "GR"] = np.inf
     elif gap == "eval":
-        hw.loc[cut + 5:cut + 25, "GR"] = np.nan
+        hw.iloc[cut + 5:cut + 25, hw.columns.get_loc("GR")] = np.nan
     hw.to_csv(root / "WELL_A__horizontal_well.csv", index=False)
     tw.to_csv(root / "WELL_A__typewell.csv", index=False)
 
