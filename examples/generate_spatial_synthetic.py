@@ -92,6 +92,8 @@ def generate_spatial_wells(
             "typewell": typewell.copy(),
             "truth": truth,
             "regional_slope": regional_slope,
+            "well_slope": well_slope,
+            "field_mode": field_mode,
         })
     return result
 
