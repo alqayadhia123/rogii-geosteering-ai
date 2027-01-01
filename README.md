@@ -44,6 +44,7 @@ The evaluation command reads the local truth file only after predictions have be
 ├── docs/
 │   ├── baseline.md
 │   ├── evaluation.md
+│   ├── gr_matching_benchmark.md
 │   ├── methodology.md
 │   └── results.md
 ├── examples/
@@ -64,7 +65,7 @@ The evaluation command reads the local truth file only after predictions have be
 - `lin_top`: linearly extrapolates inferred top elevation over the last known samples.
 
 ### GR matching
-`gr_match.py` starts from `lin_top`, searches local TVT shifts that reduce the mismatch between the horizontal-well GR and a smoothed typewell GR curve, then median-filters and interpolates the offsets. This is a heuristic, not a calibrated geological inversion.
+`gr_match.py` starts from `lin_top`, searches local TVT shifts that reduce the mismatch between horizontal-well GR and a smoothed typewell GR curve, penalizes large shifts, then median-filters and interpolates offsets. This is a heuristic, not a calibrated geological inversion.\n\n`gr_match_legacy.py` preserves the original unregularized wide-search configuration for historical comparison only. See [the synthetic benchmark note](docs/gr_matching_benchmark.md) for the reported comparison and its evidence limitations.
 
 ## Data contract
 
