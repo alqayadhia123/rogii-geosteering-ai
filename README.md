@@ -15,6 +15,7 @@ A reproducible, research-oriented scaffold for experimenting with wellbore TVT p
 - Physics-inspired geometric baseline: source included.
 - GR/typewell matching correction: source included.
 - Particle-filter experiment and well-grouped validation: source included.
+- Spatial dip-transfer baseline with a spatially correlated multi-well synthetic generator and leave-one-well-out evaluation: source included.
 - Local evaluation and structural checks: source included.
 - Real-data validation and geological generalization: **not established**.
 - Reported historical synthetic RMSE values: illustrative, user-provided and not independently reproduced in this repository.
