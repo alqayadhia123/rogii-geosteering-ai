@@ -1,12 +1,8 @@
-import sys
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
-from baseline import predict_well
+from geosteering.models.baseline import predict_well
 
 
 def sample_well():
@@ -33,3 +29,9 @@ def test_baseline_rejects_missing_known_values():
     frame["TVT_input"] = np.nan
     with pytest.raises(ValueError, match="No finite"):
         predict_well(frame, "lin_top")
+
+
+def test_package_exports_baseline():
+    from geosteering import predict_well as package_predict_well
+
+    assert package_predict_well is predict_well
