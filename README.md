@@ -27,7 +27,8 @@ pip install -r requirements.txt
 python examples/generate_synthetic_data.py --out data/
 python examples/check_dataset.py data/
 python examples/baseline.py --data data/ --method lin_top --out submission_baseline.csv
-python examples/gr_match.py --data data/ --out submission_gr.csv
+python examples/tune_gr_match.py --data data/ --out best_params.json --folds 3
+python examples/gr_match.py --data data/ --params best_params.json --out submission_gr.csv
 python examples/evaluate.py --pred submission_baseline.csv --truth data/test_truth.csv
 python examples/evaluate.py --pred submission_gr.csv --truth data/test_truth.csv
 pytest -q
@@ -66,7 +67,7 @@ The evaluation command reads the local truth file only after predictions have be
 - `lin_top`: linearly extrapolates inferred top elevation over the last known samples.
 
 ### GR matching
-`gr_match.py` starts from `lin_top`, searches local TVT shifts that reduce the mismatch between horizontal-well GR and a smoothed typewell GR curve, penalizes large shifts, then median-filters and interpolates offsets. This is a heuristic, not a calibrated geological inversion. The subsequently supplied standalone snippet implements the same core method; the repository version is canonical because it adds validation, Typewell-domain guards, and safer output handling. Regression tests are in `tests/test_gr_match.py`.
+`gr_match.py` starts from `lin_top`, searches local TVT shifts that reduce the mismatch between horizontal-well GR and a smoothed typewell GR curve, penalizes large shifts, then median-filters and interpolates offsets. This is a heuristic, not a calibrated geological inversion. The subsequently supplied standalone snippet implements the same core method; the repository version is canonical because it adds validation, Typewell-domain guards, and safer output handling. Parameter bounds and cross-constraints are enforced by `validate_params()`. `tune_gr_match.py` searches only paired wells under `data/train/`, using deterministic well-level cross-validation; it does not read `data/test/` or `test_truth.csv`. Freeze the selected JSON before a single final holdout evaluation. Regression tests are in `tests/test_gr_match.py` and `tests/test_tune_gr_match.py`.
 
 `gr_match_legacy.py` preserves the original unregularized wide-search configuration for historical comparison only. See [the synthetic benchmark note](docs/gr_matching_benchmark.md) for the reported comparison and its evidence limitations.
 
