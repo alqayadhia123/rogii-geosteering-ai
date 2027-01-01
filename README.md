@@ -123,7 +123,7 @@ The `data/` directory contains locally generated data; local CSV datasets and tr
 
 يحافظ `gr_match_legacy.py` على إعداد البحث الواسع الأصلي غير المقيّد لأغراض المقارنة التاريخية فقط. راجع [مذكرة المقارنة الاصطناعية](docs/gr_matching_benchmark.md) للاطلاع على المقارنة المبلغ عنها وحدود أدلتها.
 
-### Particle filter and missing GR | مرشح الجسيمات والتعامل مع GR المفقود
+### Spatial dip transfer | نقل الميل مكانياً
 
 The spatial dip-transfer baseline is exposed as `geosteering.predict_spatial_dip`. It estimates neighbor-well TopZ-vs-MD slopes using inverse-distance weights. Run `python examples/cv_spatial_dip.py` for leave-one-well-out evaluation on a spatially correlated synthetic field; held-out post-PS truth is kept out of predictor inputs. See [spatial dip methodology](docs/spatial_dip.md). This model is a synthetic proof-of-function only, not a validated geological predictor.
 
