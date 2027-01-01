@@ -45,6 +45,33 @@ SPACE = {
 }
 
 
+def gr_gap_stats(values):
+    """Summarize contiguous non-finite GR runs in a one-dimensional segment."""
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 1:
+        raise ValueError("GR values for gap statistics must be one-dimensional")
+
+    missing = ~np.isfinite(values)
+    if not missing.any():
+        return {
+            "miss_rate": 0.0,
+            "max_gap": 0,
+            "mean_gap": 0.0,
+            "n_gaps": 0,
+        }
+
+    edges = np.diff(np.r_[False, missing, False].astype(np.int8))
+    starts = np.flatnonzero(edges == 1)
+    ends = np.flatnonzero(edges == -1)
+    lengths = ends - starts
+    return {
+        "miss_rate": float(missing.mean()),
+        "max_gap": int(lengths.max()),
+        "mean_gap": float(lengths.mean()),
+        "n_gaps": int(lengths.size),
+    }
+
+
 def sha256_file(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -77,8 +104,15 @@ def load_cases(train_dir, starts, min_eval):
                 raise ValueError(f"{tp.name}: missing column {col!r}")
 
         truth = hw[TRUE_COL].to_numpy(dtype=float)
-        if not np.isfinite(hw["GR"].to_numpy(dtype=float)).all():
-            raise ValueError(f"{hp.name}: GR contains non-finite values")
+        gr_values = hw["GR"].to_numpy(dtype=float)
+        # Keep the current PF input gate strict; these statistics are recorded
+        # for every accepted case and will expose missing runs if that gate is
+        # relaxed alongside a missing-GR-capable PF implementation.
+        if not np.isfinite(gr_values).all():
+            raise ValueError(
+                f"{hp.name}: GR contains non-finite values; current particle_filter "
+                "does not support missing horizontal-well GR"
+            )
         if not np.isfinite(tw[["TVT", "GR"]].to_numpy(dtype=float)).all():
             raise ValueError(f"{tp.name}: TVT/GR contains non-finite values")
 
@@ -102,6 +136,8 @@ def load_cases(train_dir, starts, min_eval):
             case_hw["TVT_input"] = np.where(
                 np.arange(len(case_hw)) < cut, truth, np.nan
             )
+            eval_gap = gr_gap_stats(gr_values[cut:])
+            visible_gap = gr_gap_stats(gr_values[:cut])
             cases.append({
                 "well": well,
                 "start": float(fraction),
@@ -111,6 +147,14 @@ def load_cases(train_dir, starts, min_eval):
                 "y": target,
                 "valid_y": valid_target,
                 "n_eval": int(valid_target.sum()),
+                "gr_miss_eval": eval_gap["miss_rate"],
+                "gr_max_gap_eval": eval_gap["max_gap"],
+                "gr_mean_gap_eval": eval_gap["mean_gap"],
+                "gr_n_gaps_eval": eval_gap["n_gaps"],
+                "gr_miss_visible": visible_gap["miss_rate"],
+                "gr_max_gap_visible": visible_gap["max_gap"],
+                "gr_mean_gap_visible": visible_gap["mean_gap"],
+                "gr_n_gaps_visible": visible_gap["n_gaps"],
             })
 
     if not cases:
@@ -381,6 +425,14 @@ def main():
                     "cut": case["cut"],
                     "outer_fold": outer_fold,
                     "n": int(mask.sum()),
+                    "gr_miss_eval": case["gr_miss_eval"],
+                    "gr_max_gap_eval": case["gr_max_gap_eval"],
+                    "gr_mean_gap_eval": case["gr_mean_gap_eval"],
+                    "gr_n_gaps_eval": case["gr_n_gaps_eval"],
+                    "gr_miss_visible": case["gr_miss_visible"],
+                    "gr_max_gap_visible": case["gr_max_gap_visible"],
+                    "gr_mean_gap_visible": case["gr_mean_gap_visible"],
+                    "gr_n_gaps_visible": case["gr_n_gaps_visible"],
                     "se_pf_tuned": float(np.sum((pred_tuned[mask] - y) ** 2)),
                     "se_pf_default": float(np.sum((pred_default[mask] - y) ** 2)),
                     "se_pf_forward": float(np.sum((pred_forward[mask] - y) ** 2)),
@@ -403,10 +455,38 @@ def main():
         oof_df.to_csv(output_dir / "oof_cases.csv", index=False)
         tuning_df.to_csv(output_dir / "inner_tuning.csv", index=False)
 
+        # Bin cases by their longest contiguous missing-GR run in the
+        # evaluation interval. Row-weighted RMSE matches the pooled OOF metric.
+        gap_bins = pd.cut(
+            oof_df["gr_max_gap_eval"],
+            bins=[-1, 0, 8, 32, 64, np.inf],
+            labels=["no gap", "1-8 rows", "9-32 rows", "33-64 rows", ">64 rows"],
+        )
+        gap_summary = oof_df.assign(gr_gap_bin=gap_bins).groupby(
+            "gr_gap_bin", observed=False
+        ).agg(
+            cases=("well", "size"),
+            rows=("n", "sum"),
+            se_pf_tuned=("se_pf_tuned", "sum"),
+            se_flat=("se_flat", "sum"),
+        )
+        gap_summary["rmse_pf_tuned"] = np.sqrt(
+            gap_summary["se_pf_tuned"] / gap_summary["rows"].replace(0, np.nan)
+        )
+        gap_summary["rmse_flat"] = np.sqrt(
+            gap_summary["se_flat"] / gap_summary["rows"].replace(0, np.nan)
+        )
+        gap_summary = gap_summary[
+            ["cases", "rows", "rmse_pf_tuned", "rmse_flat"]
+        ].round(4)
+
         rmse, ci_low, ci_high, n_boot_wells = bootstrap_well_ci(oof_df, args.seed)
         lines += [
             "",
             folds_df.to_string(index=False),
+            "",
+            "OOF performance by longest contiguous missing-GR run (evaluation interval):",
+            gap_summary.to_string(),
             "",
             "OOF pooled RMSE (outer held-out wells):",
             *[f"{name}={value:.6f}" for name, value in rmse.items()],
