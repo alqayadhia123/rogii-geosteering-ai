@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
 from generate_synthetic_data import generate_typewell, generate_horizontal_well
-from particle_filter import pf_well
+from geosteering.models.particle_filter import pf_well
 
 
 def _case(seed=201):
@@ -68,3 +68,12 @@ def test_particle_filter_empty_evaluation_interval():
     pred, indices = pf_well(hw, tw, n_particles=200, n_traj=20)
     assert pred.size == 0
     assert indices.size == 0
+
+
+
+def test_package_exports_particle_filter_api():
+    from geosteering import pf_well as package_pf_well
+    from geosteering.models import pf_well as models_pf_well
+
+    assert package_pf_well is pf_well
+    assert models_pf_well is pf_well

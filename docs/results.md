@@ -67,3 +67,23 @@ Do not mark a result verified until the repository contains or references:
 These figures are synthetic only. They are not real-data results and do not demonstrate geological or competition performance.
 
 هذه الأرقام اصطناعية فقط. وليست نتائج على بيانات حقيقية، ولا تثبت الأداء الجيولوجي أو الأداء في المسابقات.
+
+## Spatial dip: negative synthetic result | الميل المكاني: نتيجة اصطناعية سلبية
+
+A reproducible full-size LOOW ablation (16 wells × 500 rows, seed 2027, `k=100`) found no improvement over `lin_top` on the nonlinear synthetic generator:
+
+أظهرت تجربة LOOW كاملة قابلة لإعادة الإنتاج (16 بئراً × 500 صف، البذرة 2027، `k=100`) عدم وجود تحسن على `lin_top` في المولّد الاصطناعي غير الخطي:
+
+| Scenario / السيناريو | `lin_top` macro RMSE | Spatial macro RMSE | Spatial win rate |
+|---|---:|---:|---:|
+| Nonlinear + slope noise 0.0015 + undulation 2.0 / غير خطي مع ضوضاء وتموج | 1.8915167 | 2.2214749 | 37.5% |
+| Nonlinear, zero slope noise, zero undulation / غير خطي بلا ضوضاء أو تموج | approximately 0 | 1.2419920 | 0% |
+
+Evidence: CI full-size ablation on commit `79701b3` ([run 53211639859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211639859)). The subsequent PR head `5e7e762` passed the full Python 3.10/3.11/3.12 CI matrix ([run 53211857859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211857859)). The metric table was not rerun on that later head.
+
+الدليل: تجربة الإزالة الكاملة في CI على commit `79701b3` ([التشغيل 53211639859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211639859)). واجتاز رأس PR اللاحق `5e7e762` مصفوفة CI كاملة على Python 3.10/3.11/3.12 ([التشغيل 53211857859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211857859)). لم يُعَد تشغيل جدول المقاييس على ذلك الرأس اللاحق.
+
+**Interpretation / التفسير:** the raw per-well `d(TopZ)/d(MD)` slope is directional and is not directly comparable across wells with different azimuths. A future candidate would estimate local `(gx, gy)` per neighbor, aggregate the vector components, and project onto the target-well direction. This vector-gradient alternative remains unimplemented and untested. These synthetic results do not establish real-field performance.
+
+**التفسير:** ميل `d(TopZ)/d(MD)` الخام لكل بئر كمية اتجاهية، ولا يمكن مقارنته مباشرةً بين آبار تختلف في السمت. والبديل المستقبلي المرشح هو تقدير `(gx, gy)` محلياً لكل جار، وتجميع مركبتي المتجه، ثم الإسقاط على اتجاه البئر الهدف. لم يُنفّذ بديل التدرج المتجهي ولم يُختبر بعد. ولا تثبت هذه النتائج الاصطناعية الأداء في الحقول الحقيقية.
+

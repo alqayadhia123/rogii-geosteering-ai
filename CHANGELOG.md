@@ -10,13 +10,17 @@ All notable project changes will be documented here. This file records repositor
 
 - Bilingual English/Arabic README and research documentation.
 - Synthetic dataset generator, structural checks, baseline methods, GR matching, particle-filter experiments, and well-grouped validation.
-- GitHub Actions test matrix for Python 3.10, 3.11, and 3.12 (pending merge of the CI hardening pull request).
+- GitHub Actions test matrix for Python 3.10, 3.11, and 3.12.
 - Citation metadata in `CITATION.cff`.
+- Installable `geosteering` package APIs for Baseline, GR Matching, Particle Filter, and spatial dip transfer; legacy example import paths retained.
+- Nonlinear spatial multi-well generator with configurable slope noise and undulation, plus equal-window leave-one-well-out ablations (including a zero-noise control).
 
 - ملف README ووثائق بحثية باللغتين الإنجليزية والعربية.
 - مولّد بيانات اصطناعية، وفحوص بنيوية، وطرق أساسية، ومطابقة GR، وتجارب مرشح الجسيمات، وتحقق مجمّع حسب البئر.
-- مصفوفة اختبارات GitHub Actions لإصدارات Python 3.10 و3.11 و3.12 (بانتظار دمج طلب تحسين CI).
+- مصفوفة اختبارات GitHub Actions لإصدارات Python 3.10 و3.11 و3.12.
 - بيانات الاستشهاد في `CITATION.cff`.
+- واجهات حزمة `geosteering` القابلة للتثبيت لنماذج Baseline وGR Matching وParticle Filter ونقل الميل المكاني، مع الحفاظ على مسارات الاستيراد القديمة في مجلد الأمثلة.
+- مولّد مكاني غير خطي متعدد الآبار مع تحكم في ضوضاء الميل والتموج، واختبارات ترك بئر واحد خارج التدريب بنافذة متساوية، بما فيها حالة ضابطة بلا ضوضاء.
 
 ### Evidence and limitations | الأدلة والقيود
 

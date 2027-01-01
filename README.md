@@ -15,6 +15,7 @@ A reproducible, research-oriented scaffold for experimenting with wellbore TVT p
 - Physics-inspired geometric baseline: source included.
 - GR/typewell matching correction: source included.
 - Particle-filter experiment and well-grouped validation: source included.
+- Spatial dip-transfer baseline with a spatially correlated multi-well synthetic generator and leave-one-well-out evaluation: source included.
 - Local evaluation and structural checks: source included.
 - Real-data validation and geological generalization: **not established**.
 - Reported historical synthetic RMSE values: illustrative, user-provided and not independently reproduced in this repository.
@@ -23,6 +24,7 @@ A reproducible, research-oriented scaffold for experimenting with wellbore TVT p
 - نموذج هندسي أساسي مستوحى من الفيزياء: الشيفرة المصدرية متوفرة.
 - تصحيح المطابقة بين GR وTypewell: الشيفرة المصدرية متوفرة.
 - تجربة مرشح الجسيمات والتحقق المجمّع حسب البئر: الشيفرة المصدرية متوفرة.
+- نموذج نقل الميل المكاني مع مولّد غير خطي واختبارات LOOW وضوابط بلا ضوضاء: الشيفرة المصدرية متوفرة.
 - التقييم المحلي والفحوص البنيوية: الشيفرة المصدرية متوفرة.
 - التحقق على بيانات حقيقية والتعميم الجيولوجي: **لم يثبتا بعد**.
 - قيم RMSE الاصطناعية التاريخية: توضيحية ومقدمة من المستخدم، ولم يُعَد إنتاجها بصورة مستقلة في هذا المستودع.
@@ -40,6 +42,7 @@ source .venv/bin/activate
 # Windows PowerShell: .venv\\Scripts\\Activate.ps1
 
 pip install -r requirements.txt
+pip install -e .
 python examples/generate_synthetic_data.py --out data/
 python examples/check_dataset.py data/
 python examples/baseline.py --data data/ --method lin_top --out submission_baseline.csv
@@ -77,16 +80,19 @@ Historical synthetic uploads and experiment bundles are preserved under `data/sy
 │   ├── gr_matching_benchmark.md
 │   ├── methodology.md
 │   ├── particle_filter_missing_gr.md
+│   ├── spatial_dip.md
 │   └── results.md
 ├── examples/
 │   ├── baseline.py
 │   ├── check_dataset.py
 │   ├── cv_pf.py
+│   ├── cv_spatial_dip.py
 │   ├── evaluate.py
 │   ├── generate_synthetic_data.py
+│   ├── generate_spatial_synthetic.py
 │   ├── gr_match.py
 │   ├── gr_match_legacy.py
-│   ├── particle_filter.py
+│   ├── particle_filter.py (backward-compatible import shim)
 │   └── tune_gr_match.py
 ├── src/geosteering/
 └── tests/
@@ -118,11 +124,15 @@ The `data/` directory contains locally generated data; local CSV datasets and tr
 
 يحافظ `gr_match_legacy.py` على إعداد البحث الواسع الأصلي غير المقيّد لأغراض المقارنة التاريخية فقط. راجع [مذكرة المقارنة الاصطناعية](docs/gr_matching_benchmark.md) للاطلاع على المقارنة المبلغ عنها وحدود أدلتها.
 
-### Particle filter and missing GR | مرشح الجسيمات والتعامل مع GR المفقود
+### Spatial dip transfer | نقل الميل مكانياً
 
-The experimental particle-filter implementation is in `examples/particle_filter.py`, with nested well-grouped validation in `examples/cv_pf.py`. Validation accepts both paired legacy files and separated `inputs/` + `truth/` bundles. NaN GR is supported only in the hidden/evaluation interval; original missing rows remain missing after causal smoothing, the visible calibration prefix and typewell must be finite, and infinite GR values are rejected. Fully missing evaluation bins skip the GR likelihood update and continue under the motion model.
+The spatial dip-transfer baseline is exposed as `geosteering.predict_spatial_dip`. Its synthetic generator defaults to a nonlinear regional dip field and supports zero-noise controls; the LOOW runner uses the same `k` for `lin_top` and spatial estimates. It estimates neighbor-well TopZ-vs-MD slopes using inverse-distance weights. Run `python examples/cv_spatial_dip.py` for leave-one-well-out evaluation on a spatially correlated synthetic field; held-out post-PS truth is kept out of predictor inputs. See [spatial dip methodology](docs/spatial_dip.md). This model is a synthetic proof-of-function only, not a validated geological predictor.
 
-التنفيذ التجريبي لمرشح الجسيمات موجود في `examples/particle_filter.py`، مع تحقق متداخل ومجمّع حسب البئر في `examples/cv_pf.py`. يدعم التحقق ملفات الآبار المقترنة بالتنسيق السابق، وكذلك حزم البيانات المفصولة إلى `inputs/` و`truth/`. يُسمح بقيم GR المفقودة (NaN) في منطقة التقييم/الجزء المخفي فقط. تبقى الصفوف الأصلية المفقودة مفقودة بعد التنعيم السببي، ويجب أن تكون بادئة المعايرة المرئية وبيانات Typewell منتهية عددياً، كما تُرفض قيم GR اللانهائية. عند فقدان GR بالكامل في نافذة تقييم، يُتخطى تحديث الترجيح المعتمد على GR ويستمر المرشح وفق نموذج الحركة.
+The reusable particle-filter implementation is in `src/geosteering/models/particle_filter.py` and is exposed as `geosteering.models.pf_well` / `geosteering.pf_well`. `examples/particle_filter.py` remains a backward-compatible import shim. Nested well-grouped validation is in `examples/cv_pf.py`. Validation accepts both paired legacy files and separated `inputs/` + `truth/` bundles. NaN GR is supported only in the hidden/evaluation interval; original missing rows remain missing after causal smoothing, the visible calibration prefix and typewell must be finite, and infinite GR values are rejected. Fully missing evaluation bins skip the GR likelihood update and continue under the motion model.
+
+يتوفر نموذج نقل الميل المكاني عبر `geosteering.predict_spatial_dip`. ويستخدم مولّد البيانات حقلاً مكانياً غير خطي افتراضياً، مع اختبارات لضوضاء الميل وحالة بلا ضوضاء. ويقدّر النموذج ميول TopZ بالنسبة إلى MD في الآبار المجاورة باستخدام أوزان عكسية للمسافة. شغّل `python examples/cv_spatial_dip.py` لتنفيذ تحقق ترك بئر واحد خارج التدريب على حقل اصطناعي ذي ترابط مكاني؛ وتظل حقيقة ما بعد PS للبئر المحجوز خارج مدخلات التنبؤ. راجع [منهجية الميل المكاني](docs/spatial_dip.md). هذا النموذج إثبات وظيفي اصطناعي فقط، وليس نموذجاً جيولوجياً تم التحقق منه.
+
+التنفيذ القابل لإعادة الاستخدام لمرشح الجسيمات موجود في `src/geosteering/models/particle_filter.py`، وتتوفر واجهته عبر `geosteering.models.pf_well` و`geosteering.pf_well`. بقي `examples/particle_filter.py` كواجهة استيراد للتوافق مع المسارات القديمة، بينما يوجد التحقق المتداخل والمجمّع حسب البئر في `examples/cv_pf.py`. يدعم التحقق ملفات الآبار المقترنة بالتنسيق السابق، وكذلك حزم البيانات المفصولة إلى `inputs/` و`truth/`. يُسمح بقيم GR المفقودة (NaN) في منطقة التقييم/الجزء المخفي فقط. تبقى الصفوف الأصلية المفقودة مفقودة بعد التنعيم السببي، ويجب أن تكون بادئة المعايرة المرئية وبيانات Typewell منتهية عددياً، كما تُرفض قيم GR اللانهائية. عند فقدان GR بالكامل في نافذة تقييم، يُتخطى تحديث الترجيح المعتمد على GR ويستمر المرشح وفق نموذج الحركة.
 
 `smooth=False` is the forward-filter estimate. `smooth=True` uses FFBSi fixed-interval smoothing and is retrospective (non-causal). See [missing-GR policy and tests](docs/particle_filter_missing_gr.md). These are synthetic research experiments, not evidence of field validation.
 

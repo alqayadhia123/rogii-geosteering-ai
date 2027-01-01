@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from scipy.ndimage import median_filter, uniform_filter1d
 
-from baseline import predict_well
+from geosteering.models.baseline import predict_well
 
 
 def gr_match_well_legacy(df, tw, win=30, search=40.0, step=0.5, smooth=5):

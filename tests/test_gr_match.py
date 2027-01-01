@@ -5,7 +5,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
 from generate_synthetic_data import generate_typewell, generate_horizontal_well
-from gr_match import gr_match_well
+from geosteering.models.gr_match import gr_match_well
 
 
 def test_gr_match_returns_finite_post_ps_predictions():
@@ -51,3 +51,12 @@ def test_gr_match_rejects_non_finite_prediction_interval_gr():
     import pytest
     with pytest.raises(ValueError, match="GR must be finite"):
         gr_match_well(frame, tw)
+
+
+
+def test_package_exports_gr_matching_api():
+    from geosteering import gr_match_well as package_gr_match
+    from geosteering.models import gr_match_well as models_gr_match
+
+    assert package_gr_match is gr_match_well
+    assert models_gr_match is gr_match_well
