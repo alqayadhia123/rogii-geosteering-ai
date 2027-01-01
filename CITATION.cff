@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software in research, please cite it using the metadata below."
+title: "ROGII Geosteering AI — Synthetic Research Harness"
+version: 0.1.0
+authors:
+  - family-names: Alqayadhi
+    given-names: Abdulbari
+type: software
+license: MIT
+repository-code: "https://github.com/alqayadhia123/rogii-geosteering-ai"
+abstract: >
+  A reproducible research scaffold for experimenting with wellbore TVT
+  prediction using fully synthetic data. The repository does not establish
+  field performance, geological validity, or compatibility with external
+  competition data schemas.
+keywords:
+  - geosteering
+  - TVT prediction
+  - synthetic data
+  - gamma ray
+  - particle filter
+  - reproducible research
