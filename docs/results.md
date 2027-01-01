@@ -2,9 +2,9 @@
 
 ## Verified repository results | النتائج المثبتة في المستودع
 
-No model benchmark has yet been independently reproduced and recorded from a clean checkout in this repository. CI status and local execution status must be checked before marking any result as verified.
+No real-well benchmark has been independently reproduced in this repository. Synthetic experiments with recorded commands, seeds, code revisions, and CI evidence are documented below; they must not be interpreted as field validation.
 
-لم يُعَد حتى الآن إنتاج أي معيار أداء للنماذج بصورة مستقلة وتسجيله انطلاقاً من نسخة نظيفة من هذا المستودع. ويجب فحص حالة CI وحالة التشغيل المحلي قبل تصنيف أي نتيجة على أنها مثبتة.
+لم يُعَد إنتاج أي معيار أداء على آبار حقيقية بصورة مستقلة في هذا المستودع. وتُوثق أدناه التجارب الاصطناعية بأوامرها وبذورها وإصدارات الشيفرة وأدلة CI؛ ولا يجوز تفسيرها على أنها تحقق ميداني.
 
 ## Historical user-provided synthetic figures (unverified) | أرقام اصطناعية تاريخية قدمها المستخدم (غير متحقق منها)
 
@@ -83,7 +83,27 @@ Evidence: CI full-size ablation on commit `79701b3` ([run 53211639859](https://g
 
 الدليل: تجربة الإزالة الكاملة في CI على commit `79701b3` ([التشغيل 53211639859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211639859)). واجتاز رأس PR اللاحق `5e7e762` مصفوفة CI كاملة على Python 3.10/3.11/3.12 ([التشغيل 53211857859](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53211857859)). لم يُعَد تشغيل جدول المقاييس على ذلك الرأس اللاحق.
 
-**Interpretation / التفسير:** the raw per-well `d(TopZ)/d(MD)` slope is directional and is not directly comparable across wells with different azimuths. A future candidate would estimate local `(gx, gy)` per neighbor, aggregate the vector components, and project onto the target-well direction. This vector-gradient alternative remains unimplemented and untested. These synthetic results do not establish real-field performance.
+**Interpretation / التفسير:** the raw per-well `d(TopZ)/d(MD)` slope is directional and is not directly comparable across wells with different azimuths. A future candidate would estimate local `(gx, gy)` per neighbor, aggregate the vector components, and project onto the target-well direction. A separate vector-gradient follow-up is now implemented and evaluated with spatial-blocked validation; see [vector-gradient results](spatial_gradient.md). It does not revise the raw-slope negative result above. These synthetic results do not establish real-field performance.
 
-**التفسير:** ميل `d(TopZ)/d(MD)` الخام لكل بئر كمية اتجاهية، ولا يمكن مقارنته مباشرةً بين آبار تختلف في السمت. والبديل المستقبلي المرشح هو تقدير `(gx, gy)` محلياً لكل جار، وتجميع مركبتي المتجه، ثم الإسقاط على اتجاه البئر الهدف. لم يُنفّذ بديل التدرج المتجهي ولم يُختبر بعد. ولا تثبت هذه النتائج الاصطناعية الأداء في الحقول الحقيقية.
+**التفسير:** ميل `d(TopZ)/d(MD)` الخام لكل بئر كمية اتجاهية، ولا يمكن مقارنته مباشرةً بين آبار تختلف في السمت. والبديل المستقبلي المرشح هو تقدير `(gx, gy)` محلياً لكل جار، وتجميع مركبتي المتجه، ثم الإسقاط على اتجاه البئر الهدف. نُفذت تجربة منفصلة للتدرج المتجهي وقُيّمت بتحقق مكاني محجوب؛ راجع [نتائج التدرج المتجهي](spatial_gradient.md). ولا تغيّر هذه التجربة النتيجة السلبية السابقة لطريقة الميل الخام. ولا تثبت هذه النتائج الاصطناعية الأداء في الحقول الحقيقية.
 
+
+## Vector gradient: positive synthetic result | التدرج المتجهي: نتيجة اصطناعية إيجابية
+
+A separate shared-surface generator and four-fold 2×2 spatial-block CV evaluated 16 wells × 500 rows, with 12 training wells per fold, PS ratio 0.4, `k=100`, `n_local=1000`, power 2, and measurement noise 0.2. The full experiment is CI run [53214548422](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53214548422), on the vector-gradient PR head.
+
+استخدم مولّد منفصل لسطح مشترك وتحقق مكاني بأربع طيات وكتل 2×2 لتقييم 16 بئراً × 500 صف، مع 12 بئراً تدريبياً في كل طية، ونسبة PS تساوي 0.4، و`k=100`، و`n_local=1000`، وقوة وزن 2، وضوضاء قياس 0.2. التجربة الكاملة في تشغيل CI [53214548422](https://github.com/alqayadhia123/rogii-geosteering-ai/actions/runs/53214548422)، على رأس PR الخاص بالتدرج المتجهي.
+
+| Scenario / السيناريو | `lin_top` macro RMSE | Raw-slope IDW macro RMSE | Vector-gradient macro RMSE | Vector win rate |
+|---|---:|---:|---:|---:|
+| Nonlinear, seed 2027 / غير خطي، البذرة 2027 | 0.6505730 | 4.4013559 | 0.5184825 | 75% |
+| Nonlinear, seed 2028 / غير خطي، البذرة 2028 | 0.7058269 | 4.4412273 | 0.4854676 | 75% |
+| Linear, zero-noise control / خطي بلا ضوضاء | ~7.7e-13 | 3.2398787 | ~1.8e-11 | 0% |
+
+On the two nonlinear seeds, vector-gradient transfer reduced macro RMSE and beat `lin_top` on 12/16 wells in each run. In the linear control, both `lin_top` and vector gradient recovered the surface to numerical precision; this is a correctness control, not a vector-model win. The raw directional-slope IDW baseline remained substantially worse.
+
+في بذرتي الحقل غير الخطي، خفّض نقل التدرج المتجهي متوسط RMSE وتفوق على `lin_top` في 12 بئراً من أصل 16 في كل تشغيل. وفي الضابط الخطي، استعاد كل من `lin_top` والتدرج المتجهي السطح بدقة عددية؛ وهذا ضابط صحة وليس تفوقاً للنموذج المتجهي. وظل خط أساس IDW على الميل الاتجاهي الخام أسوأ بوضوح.
+
+**Interpretation / التفسير:** this is a positive result for this shared-surface synthetic generator and these fixed settings only. It is not evidence of geological generalization, field performance, or ROGII compatibility. The study currently covers two nonlinear seeds and one designed surface family; broader field-like synthetic scenarios and lawful real-data validation remain open.
+
+**التفسير:** هذه نتيجة إيجابية لهذا المولّد الاصطناعي ذي السطح المشترك وهذه الإعدادات الثابتة فقط. وليست دليلاً على التعميم الجيولوجي أو الأداء الميداني أو التوافق مع ROGII. تغطي الدراسة حالياً بذرتين غير خطيتين وعائلة سطح مصممة واحدة؛ ولا تزال السيناريوهات الاصطناعية الأوسع والتحقق القانوني ببيانات حقيقية أعمالاً مفتوحة.
