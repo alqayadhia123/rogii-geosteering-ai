@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 
-import particle_filter as pfm
+import geosteering.models.particle_filter as pfm
 
 HW_SUFFIX = "__horizontal_well.csv"
 TW_SUFFIX = "__typewell.csv"
