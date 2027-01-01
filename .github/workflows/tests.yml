@@ -83,3 +83,22 @@ jobs:
         run: |
           python examples/cv_spatial_dip.py --n-wells 16 --rows 500 --seed 2027 --k 100 --field-mode nonlinear --well-slope-noise 0.0015 --undulation-amplitude 2.0 --out spatial_cv_nonlinear.csv
           python examples/cv_spatial_dip.py --n-wells 16 --rows 500 --seed 2027 --k 100 --field-mode nonlinear --well-slope-noise 0 --undulation-amplitude 0 --out spatial_cv_no_noise.csv
+      - name: Run vector-gradient spatial-block experiments (Python 3.11)
+        if: matrix.python-version == '3.11'
+        run: |
+          python examples/cv_vector_gradient.py --n-wells 16 --rows 500 --seed 2027 --k 100 --n-local 1000 --field-mode nonlinear --measurement-noise 0.2 --z-undulation 1.0 --out vector_gradient_seed2027.csv
+          python examples/cv_vector_gradient.py --n-wells 16 --rows 500 --seed 2028 --k 100 --n-local 1000 --field-mode nonlinear --measurement-noise 0.2 --z-undulation 1.0 --out vector_gradient_seed2028.csv
+          python examples/cv_vector_gradient.py --n-wells 16 --rows 500 --seed 2027 --k 100 --n-local 1000 --field-mode linear --measurement-noise 0 --z-undulation 0 --out vector_gradient_linear_control.csv
+      - name: Upload synthetic experiment result tables (Python 3.11)
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: spatial-experiment-results
+          path: |
+            spatial_cv_nonlinear.csv
+            spatial_cv_no_noise.csv
+            vector_gradient_seed2027.csv
+            vector_gradient_seed2028.csv
+            vector_gradient_linear_control.csv
+          if-no-files-found: error
+          retention-days: 30
