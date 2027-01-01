@@ -105,14 +105,12 @@ def load_cases(train_dir, starts, min_eval):
 
         truth = hw[TRUE_COL].to_numpy(dtype=float)
         gr_values = hw["GR"].to_numpy(dtype=float)
-        # Keep the current PF input gate strict; these statistics are recorded
-        # for every accepted case and will expose missing runs if that gate is
-        # relaxed alongside a missing-GR-capable PF implementation.
-        if not np.isfinite(gr_values).all():
-            raise ValueError(
-                f"{hp.name}: GR contains non-finite values; current particle_filter "
-                "does not support missing horizontal-well GR"
-            )
+        # NaN is permitted only in the hidden evaluation interval. The
+        # particle filter skips likelihood updates for missing GR bins.
+        # +/-Inf is always invalid, and the visible calibration prefix must
+        # remain complete.
+        if np.isinf(gr_values).any():
+            raise ValueError(f"{hp.name}: GR contains +/-Inf")
         if not np.isfinite(tw[["TVT", "GR"]].to_numpy(dtype=float)).all():
             raise ValueError(f"{tp.name}: TVT/GR contains non-finite values")
 
@@ -131,6 +129,10 @@ def load_cases(train_dir, starts, min_eval):
                 continue
             if not np.isfinite(truth[:cut]).all():
                 continue
+            if not np.isfinite(gr_values[:cut]).all():
+                raise ValueError(
+                    f"{hp.name}: visible pre-PS GR must be finite for calibration"
+                )
 
             case_hw = hw.copy()
             case_hw["TVT_input"] = np.where(
@@ -163,8 +165,11 @@ def load_cases(train_dir, starts, min_eval):
 
 
 def predict_case(case, params, smooth=True):
+    # Pass only predictor-visible columns. Ground-truth TVT remains in
+    # the case record for scoring, never in the model input frame.
+    model_hw = case["hw"][["TVT_input", "GR"]].copy()
     pred, indices = pfm.pf_well(
-        case["hw"], case["tw"], smooth=smooth, **params
+        model_hw, case["tw"], smooth=smooth, **params
     )
     expected = np.arange(case["cut"], len(case["hw"]), dtype=int)
     pred = np.asarray(pred, dtype=float)
