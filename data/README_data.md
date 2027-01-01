@@ -1,6 +1,10 @@
-# Local data directory
+# Data directory
 
-This directory is intentionally data-free in Git. Generate the synthetic files locally:
+This directory contains two different categories of files:
+
+## Local working datasets
+
+The generated working datasets are created locally and are not committed:
 
 ```bash
 python examples/generate_synthetic_data.py --out data/
@@ -16,4 +20,14 @@ Expected local layout:
 - `sample_submission.csv`
 - `test_truth.csv`
 
-**Never commit `test_truth.csv`, real well logs, competition data, or derived data.** All CSV files under this directory are ignored by Git.
+These local CSV datasets are ignored by Git. Never commit `test_truth.csv`, real well logs, restricted competition data, or derived restricted data.
+
+## Preserved synthetic uploads
+
+Historical artifacts confirmed as synthetic by the project owner are retained in `data/synthetic_uploads/`:
+
+- `csv/`: historical synthetic CSV files.
+- `archives/`: preserved synthetic ZIP bundles.
+- `MANIFEST.csv`: original paths, Git blob hashes, and file sizes.
+
+The root-level ZIP files already present in this directory are legacy project bundles. None of these files should be interpreted as real ROGII well data or evidence of field validation. See `data/synthetic_uploads/README.md` for provenance limitations.
