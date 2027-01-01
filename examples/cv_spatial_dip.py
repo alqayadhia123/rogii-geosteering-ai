@@ -27,12 +27,12 @@ def run_cv(n_wells=16, rows=500, ps_ratio=0.4, seed=2027, k=100):
             if index != heldout_index
         ]
         target = heldout["horizontal"]
-        truth = heldout["truth"]["true_tvt"].to_numpy(dtype=float)
-
         baseline, baseline_idx = predict_well(target, method="lin_top", k=50)
         spatial, spatial_idx = predict_spatial_dip(
             target, neighbors, k=k, power=2.0, min_neighbors=3
         )
+        # Read held-out truth only after both models have produced predictions.
+        truth = heldout["truth"]["true_tvt"].to_numpy(dtype=float)
         if not np.array_equal(baseline_idx, spatial_idx):
             raise RuntimeError("model prediction row indices do not align")
         if len(truth) != len(baseline_idx):
