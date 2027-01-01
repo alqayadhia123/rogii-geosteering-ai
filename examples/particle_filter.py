@@ -54,7 +54,7 @@ def _causal_ma_finite(x, window):
     window_sums = sums[ends] - sums[starts]
     window_counts = counts[ends] - counts[starts]
     out = np.full(len(x), np.nan, dtype=float)
-    valid = window_counts > 0
+    valid = finite & (window_counts > 0)
     out[valid] = window_sums[valid] / window_counts[valid]
     return out
 
@@ -123,24 +123,29 @@ def pf_well(hw, tw, smooth=True, **kw):
     if not {"TVT", "GR"}.issubset(tw.columns):
         raise ValueError("typewell requires TVT and GR columns")
 
-    known = hw["TVT_input"].notna().to_numpy()
+    tvt_input = hw["TVT_input"].to_numpy(dtype=float)
+    known = np.isfinite(tvt_input)
     if not known.any():
         raise ValueError("no known TVT_input rows")
+    last_known_index = int(np.flatnonzero(known)[-1])
+    if not known[:last_known_index + 1].all():
+        raise ValueError("TVT_input must be a contiguous known prefix followed by missing rows")
     ev = np.flatnonzero(~known)
     if len(ev) == 0:
         return np.array([], dtype=float), ev
 
-    last_i = np.flatnonzero(known)[-1]
-    last_tvt = float(hw["TVT_input"].iloc[last_i])
+    last_i = last_known_index
+    last_tvt = float(tvt_input[last_i])
     if not np.isfinite(last_tvt):
         raise ValueError("last known TVT_input must be finite")
 
-    typewell = tw.dropna(subset=["TVT", "GR"]).sort_values("TVT")
+    typewell_values = tw[["TVT", "GR"]].to_numpy(dtype=float)
+    if not np.isfinite(typewell_values).all():
+        raise ValueError("typewell TVT/GR must contain only finite values")
+    typewell = tw.sort_values("TVT")
     tw_t = typewell["TVT"].to_numpy(dtype=float)
     tw_gr_raw = typewell["GR"].to_numpy(dtype=float)
-    if (len(tw_t) < 2 or not np.isfinite(tw_t).all()
-            or not np.isfinite(tw_gr_raw).all()
-            or not np.all(np.diff(tw_t) > 0)):
+    if (len(tw_t) < 2 or not np.all(np.diff(tw_t) > 0)):
         raise ValueError("typewell TVT/GR must be finite, have >=2 rows, and TVT must strictly increase")
 
     hw_gr = hw["GR"].to_numpy(dtype=float)
@@ -151,8 +156,10 @@ def pf_well(hw, tw, smooth=True, **kw):
 
     tw_gr = _ma(tw_gr_raw, 3)
     gr = _causal_ma_finite(hw_gr, params["smooth_gr"])
+    # A missing current observation stays missing; prior samples must not
+    # manufacture a likelihood update at this row.
     known_idx = np.flatnonzero(known)[-params["calib_rows"]:]
-    visible_tvt = hw["TVT_input"].to_numpy(dtype=float)[known_idx]
+    visible_tvt = tvt_input[known_idx]
     if not np.isfinite(visible_tvt).all():
         raise ValueError("known TVT_input values must be finite")
     typewell_visible_gr = np.interp(visible_tvt, tw_t, tw_gr)
