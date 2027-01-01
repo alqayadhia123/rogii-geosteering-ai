@@ -150,6 +150,20 @@ See the sample-data README for the GR-matching evaluation command and the data c
 
 The spatial dip-transfer baseline is exposed as `geosteering.predict_spatial_dip`. Its synthetic generator defaults to a nonlinear regional dip field and supports zero-noise controls; the LOOW runner uses the same `k` for `lin_top` and spatial estimates. It estimates neighbor-well TopZ-vs-MD slopes using inverse-distance weights. Run `python examples/cv_spatial_dip.py` for leave-one-well-out evaluation on a spatially correlated synthetic field; held-out post-PS truth is kept out of predictor inputs. See [spatial dip methodology](docs/spatial_dip.md). This model is a synthetic proof-of-function only, not a validated geological predictor.
 
+### Experimental vector-gradient transfer | نقل التدرج المتجهي التجريبي
+
+The separate experimental API `geosteering.predict_spatial_gradient` estimates a local 2-D gradient of `TopZ = TVT + Z` from nearby training-well observations, then integrates its projection along the target well's known X/Y path. Its dedicated synthetic generator uses one shared 2-D surface and varied well azimuths; evaluation holds out 2×2 spatial blocks and compares against `lin_top` and raw-slope IDW. See [vector-gradient methodology and results](docs/spatial_gradient.md). The positive results are specific to the synthetic generator and do not establish field performance or ROGII compatibility.
+
+تقدّر الواجهة التجريبية المنفصلة `geosteering.predict_spatial_gradient` تدرجاً ثنائياً محلياً لـ `TopZ = TVT + Z` من قياسات الآبار التدريبية المجاورة، ثم تدمج إسقاطه على مسار X/Y المعروف للبئر الهدف. يستخدم مولّدها الاصطناعي سطحاً ثنائياً مشتركاً وسموت آبار مختلفة؛ ويحجز التقييم كتلًا مكانية 2×2 ويقارنها مع `lin_top` وIDW للميل الخام. راجع [منهجية التدرج المتجهي ونتائجه](docs/spatial_gradient.md). النتائج الإيجابية خاصة بالمولّد الاصطناعي ولا تثبت الأداء الميداني أو التوافق مع ROGII.
+
+Run the spatial-blocked experiment:
+
+تشغيل التجربة ذات الحجب المكاني:
+
+```bash
+python examples/cv_vector_gradient.py --n-wells 16 --rows 500 --seed 2027 --k 100 --n-local 1000 --field-mode nonlinear --measurement-noise 0.2
+```
+
 The reusable particle-filter implementation is in `src/geosteering/models/particle_filter.py` and is exposed as `geosteering.models.pf_well` / `geosteering.pf_well`. `examples/particle_filter.py` remains a backward-compatible import shim. Nested well-grouped validation is in `examples/cv_pf.py`. Validation accepts both paired legacy files and separated `inputs/` + `truth/` bundles. NaN GR is supported only in the hidden/evaluation interval; original missing rows remain missing after causal smoothing, the visible calibration prefix and typewell must be finite, and infinite GR values are rejected. Fully missing evaluation bins skip the GR likelihood update and continue under the motion model.
 
 يتوفر نموذج نقل الميل المكاني عبر `geosteering.predict_spatial_dip`. ويستخدم مولّد البيانات حقلاً مكانياً غير خطي افتراضياً، مع اختبارات لضوضاء الميل وحالة بلا ضوضاء. ويقدّر النموذج ميول TopZ بالنسبة إلى MD في الآبار المجاورة باستخدام أوزان عكسية للمسافة. شغّل `python examples/cv_spatial_dip.py` لتنفيذ تحقق ترك بئر واحد خارج التدريب على حقل اصطناعي ذي ترابط مكاني؛ وتظل حقيقة ما بعد PS للبئر المحجوز خارج مدخلات التنبؤ. راجع [منهجية الميل المكاني](docs/spatial_dip.md). هذا النموذج إثبات وظيفي اصطناعي فقط، وليس نموذجاً جيولوجياً تم التحقق منه.

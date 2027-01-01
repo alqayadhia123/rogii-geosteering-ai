@@ -71,9 +71,9 @@ For well (i), `slope_i = d(TopZ)/d(MD_i)` is a directional derivative along that
 
 بالنسبة إلى البئر (i)، فإن `slope_i = d(TopZ)/d(MD_i)` مشتقة اتجاهية على مسار ذلك البئر. لذلك تسهم الآبار ذات السمت المختلف بمشتقات على اتجاهات مختلفة؛ ومتوسط هذه القيم العددية مباشرةً باستخدام IDW يخلط كميات غير متكافئة اتجاهياً.
 
-A future vector-gradient experiment would need to estimate ((g_x,g_y)=(\partial TopZ/\partial x,\partial TopZ/\partial y)) locally for each neighbor, aggregate the components, then project the resulting gradient onto the target well's horizontal direction. A separate vector-gradient follow-up is now implemented using a shared 2-D surface generator and spatial-blocked validation. See [docs/spatial_gradient.md](spatial_gradient.md) for its method and synthetic evidence. This follow-up does not revise the raw-slope negative result documented here.
+A future vector-gradient experiment would need to estimate ((g_x,g_y)=(\partial TopZ/\partial x,\partial TopZ/\partial y)) locally for each neighbor, aggregate the components, then project the resulting gradient onto the target well's horizontal direction. That alternative has **not** been implemented or tested here; it must be evaluated against the same local baseline with spatially blocked validation before any claim of added value.
 
-يتطلب أي اختبار مستقبلي للتدرج المتجهي تقدير ((g_x,g_y)=(\partial TopZ/\partial x,\partial TopZ/\partial y)) محلياً لكل بئر جار، ثم تجميع المركبتين وإسقاط التدرج الناتج على الاتجاه الأفقي للبئر الهدف. نُفذت الآن تجربة منفصلة للتدرج المتجهي باستخدام مولّد لسطح ثنائي الأبعاد مشترك وتحقق مكاني محجوب. راجع [docs/spatial_gradient.md](spatial_gradient.md) لمنهجيتها وأدلتها الاصطناعية. ولا تغيّر هذه التجربة النتيجة السلبية لطريقة الميل الخام الموثقة هنا.
+يتطلب أي اختبار مستقبلي للتدرج المتجهي تقدير ((g_x,g_y)=(\partial TopZ/\partial x,\partial TopZ/\partial y)) محلياً لكل بئر جار، ثم تجميع المركبتين وإسقاط التدرج الناتج على الاتجاه الأفقي للبئر الهدف. **لم يُنفّذ هذا البديل ولم يُختبر** هنا؛ ويجب تقييمه مقابل خط الأساس المحلي نفسه وباستخدام تحقق مكاني محجوب قبل ادعاء أي قيمة إضافية.
 
 **Disposition | القرار:** retain this implementation only as an experimental, documented negative result. Do not promote it as a predictive improvement or use it as a field predictor.
 
