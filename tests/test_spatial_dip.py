@@ -50,3 +50,13 @@ def test_spatial_generator_has_shared_spatial_field_and_separate_truth():
         assert hw["TVT_input"].notna().sum() == 40
         assert set(well["truth"].columns) == {"row", "true_tvt"}
         assert np.isfinite(well["truth"]["true_tvt"]).all()
+
+
+def test_spatial_leave_one_well_out_runner_returns_finite_metrics():
+    from cv_spatial_dip import run_cv
+
+    per_well, summary = run_cv(n_wells=6, rows=100, ps_ratio=0.4, seed=19, k=20)
+    assert len(per_well) == 6
+    assert np.isfinite(per_well[["baseline_rmse", "spatial_rmse"]].to_numpy()).all()
+    assert summary["wells"] == 6
+    assert 0.0 <= summary["spatial_win_rate"] <= 1.0
