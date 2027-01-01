@@ -1,14 +1,12 @@
 """Regularized GR-matching TVT correction on top of lin_top.
 
-The model searches local TVT shifts that improve GR agreement with the paired
-typewell, while penalizing large shifts. It uses no hidden test targets.
-
 Usage:
   python examples/gr_match.py --data data/ --out submission_gr.csv
   python examples/gr_match.py --data data/ --params best_params.json
 """
 import argparse
 import json
+from numbers import Integral, Real
 from pathlib import Path
 
 import numpy as np
@@ -18,38 +16,55 @@ from scipy.ndimage import median_filter, uniform_filter1d
 from baseline import predict_well
 
 
-DEFAULT_PARAMS = {
-    "win": 60,
-    "search": 12.0,
-    "step": 0.5,
-    "smooth": 5,
-    "lam": 0.05,
+DEFAULT_PARAMS = {"win": 60, "search": 12.0, "step": 0.5, "smooth": 5, "lam": 0.05}
+BOUNDS = {
+    "win": (20, 150),
+    "search": (4.0, 25.0),
+    "lam": (0.02, 1.0),
+    "smooth": (1, 9),
+    "step": (0.25, 1.0),
 }
 ALLOWED_PARAMS = set(DEFAULT_PARAMS)
 
 
-def _validate_params(win, search, step, smooth, lam):
-    if win < 2:
-        raise ValueError("win must be >= 2")
-    if not np.isfinite(search) or search <= 0:
-        raise ValueError("search must be finite and > 0")
-    if not np.isfinite(step) or step <= 0:
-        raise ValueError("step must be finite and > 0")
-    if smooth < 1:
-        raise ValueError("smooth must be >= 1")
-    if not np.isfinite(lam) or lam < 0:
-        raise ValueError("lam must be finite and >= 0")
+def validate_params(params):
+    """Validate a partial parameter mapping against bounds and cross-constraints."""
+    if not isinstance(params, dict):
+        raise ValueError("GR-matching parameters must be a JSON object/dict")
+    unknown = set(params).difference(ALLOWED_PARAMS)
+    if unknown:
+        raise ValueError(f"Unknown GR-matching parameters: {sorted(unknown)}")
+
+    for key, value in params.items():
+        lo, hi = BOUNDS[key]
+        if isinstance(value, bool) or not isinstance(value, Real) or not np.isfinite(value):
+            raise ValueError(f"{key} must be a finite number")
+        if not lo <= value <= hi:
+            raise ValueError(f"{key}={value} outside [{lo}, {hi}]")
+        if key in {"win", "smooth"} and not isinstance(value, Integral):
+            raise ValueError(f"{key} must be an integer")
+
+    effective = {**DEFAULT_PARAMS, **params}
+    if effective["smooth"] % 2 == 0:
+        raise ValueError("smooth must be odd")
+    if effective["win"] < 6 * effective["smooth"]:
+        raise ValueError("win must be >= 6 * smooth")
+    return dict(params)
+
+
+def _validate_effective_params(params):
+    validate_params(params)
 
 
 def gr_match_well(df, tw, win=60, search=12.0, step=0.5, smooth=5, lam=0.05):
-    """Predict post-PS TVT by correcting lin_top with sliding-window GR match."""
-    _validate_params(win, search, step, smooth, lam)
+    """Predict post-PS TVT using local GR matching constrained to Typewell domain."""
+    params = {"win": win, "search": search, "step": step, "smooth": smooth, "lam": lam}
+    validate_params(params)
 
     required_tw = {"TVT", "GR"}
     missing_tw = required_tw.difference(tw.columns)
     if missing_tw:
         raise ValueError(f"Typewell missing columns: {sorted(missing_tw)}")
-
     tw_t = pd.to_numeric(tw["TVT"], errors="coerce").to_numpy(dtype=float)
     tw_g = pd.to_numeric(tw["GR"], errors="coerce").to_numpy(dtype=float)
     if len(tw_t) < 2 or not np.isfinite(tw_t).all() or not np.isfinite(tw_g).all():
@@ -72,28 +87,24 @@ def gr_match_well(df, tw, win=60, search=12.0, step=0.5, smooth=5, lam=0.05):
     for center in centers:
         lo = max(0, center - win // 2)
         hi = min(n, center + win // 2 + 1)
-        local_base = base[lo:hi]
-        local_gr = gr[lo:hi]
-        finite = np.isfinite(local_base) & np.isfinite(local_gr)
-        local_base, local_gr = local_base[finite], local_gr[finite]
+        local_base, local_gr = base[lo:hi], gr[lo:hi]
+        valid_rows = np.isfinite(local_base) & np.isfinite(local_gr)
+        local_base, local_gr = local_base[valid_rows], local_gr[valid_rows]
         if len(local_base) == 0:
             offsets.append(0.0)
             continue
 
-        # Keep np.interp inside the measured typewell domain; do not extrapolate.
-        valid = (
+        valid_shifts = (
             (local_base.min() + deltas >= tw_t[0])
             & (local_base.max() + deltas <= tw_t[-1])
         )
-        candidates = deltas[valid]
+        candidates = deltas[valid_shifts]
         if len(candidates) == 0:
             offsets.append(0.0)
             continue
-
         costs = [
-            np.mean(
-                (local_gr - np.interp(local_base + delta, tw_t, smooth_gr)) ** 2
-            ) + lam * delta * delta
+            np.mean((local_gr - np.interp(local_base + delta, tw_t, smooth_gr)) ** 2)
+            + lam * delta * delta
             for delta in candidates
         ]
         offsets.append(float(candidates[int(np.argmin(costs))]))
@@ -105,14 +116,13 @@ def gr_match_well(df, tw, win=60, search=12.0, step=0.5, smooth=5, lam=0.05):
     offsets = median_filter(offsets, size=filter_size, mode="nearest")
     offset_curve = np.interp(np.arange(n), centers, offsets)
     prediction = base + offset_curve
-
     if not np.isfinite(prediction).all():
         raise ValueError("GR matching produced non-finite predictions")
     return prediction, idx
 
 
 def load_params(path):
-    """Load a JSON parameter object; absent file means documented defaults."""
+    """Load optional JSON parameters; an absent file selects defaults."""
     if not path:
         return {}
     params_path = Path(path)
@@ -121,19 +131,14 @@ def load_params(path):
         return {}
     with params_path.open("r", encoding="utf-8") as handle:
         params = json.load(handle)
-    if not isinstance(params, dict):
-        raise ValueError("Parameter JSON must contain an object")
-    unknown = set(params).difference(ALLOWED_PARAMS)
-    if unknown:
-        raise ValueError(f"Unknown GR-matching parameters: {sorted(unknown)}")
+    validate_params(params)
     print(f"loaded params from {params_path}: {params}")
     return params
 
 
 def run(data_dir, out, params_path="best_params.json"):
     params = {**DEFAULT_PARAMS, **load_params(params_path)}
-    _validate_params(**params)
-
+    _validate_effective_params(params)
     test_dir = Path(data_dir) / "test"
     files = sorted(test_dir.glob("*__horizontal_well.csv"))
     if not files:
@@ -145,14 +150,12 @@ def run(data_dir, out, params_path="best_params.json"):
         typewell_path = file_path.with_name(f"{well_id}__typewell.csv")
         if not typewell_path.is_file():
             raise FileNotFoundError(f"Missing paired typewell: {typewell_path}")
-        frame = pd.read_csv(file_path)
-        typewell = pd.read_csv(typewell_path)
+        frame, typewell = pd.read_csv(file_path), pd.read_csv(typewell_path)
         prediction, indices = gr_match_well(frame, typewell, **params)
         rows.extend(
             {"id": f"{well_id}_{int(index)}", "tvt": float(value)}
             for index, value in zip(indices, prediction)
         )
-
     if not rows:
         raise ValueError("No predictions were generated")
     output = Path(out)
@@ -166,9 +169,8 @@ if __name__ == "__main__":
     parser.add_argument("--data", default="data")
     parser.add_argument("--out", default="submission_gr.csv")
     parser.add_argument(
-        "--params",
-        default="best_params.json",
-        help="JSON parameters from tuning; defaults are used if the file is absent",
+        "--params", default="best_params.json",
+        help="JSON parameters from tune_gr_match.py; defaults are used if absent",
     )
     args = parser.parse_args()
     run(args.data, args.out, args.params)
