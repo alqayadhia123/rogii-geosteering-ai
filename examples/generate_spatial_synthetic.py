@@ -20,7 +20,6 @@ def generate_spatial_wells(n_wells=16, rows=500, ps_ratio=0.4, seed=2027):
     if not 0.0 < ps_ratio < 1.0:
         raise ValueError("ps_ratio must be between 0 and 1")
 
-    rng = np.random.default_rng(seed)
     side = int(np.ceil(np.sqrt(n_wells)))
     spacing = 500.0
     origins = [
