@@ -19,7 +19,8 @@ All notable project changes will be documented here. This file records repositor
 - مولّد بيانات اصطناعية، وفحوص بنيوية، وطرق أساسية، ومطابقة GR، وتجارب مرشح الجسيمات، وتحقق مجمّع حسب البئر.
 - مصفوفة اختبارات GitHub Actions لإصدارات Python 3.10 و3.11 و3.12 (بانتظار دمج طلب تحسين CI).
 - بيانات الاستشهاد في `CITATION.cff`.
-- واجهات حزمة `geosteering` القابلة للتثبيت لنماذج Baseline وGR Matching وParticle Filter، مع الحفاظ على مسارات الاستيراد القديمة في مجلد الأمثلة.
+- واجهات حزمة `geosteering` القابلة للتثبيت لنماذج Baseline وGR Matching وParticle Filter ونقل الميل المكاني، مع الحفاظ على مسارات الاستيراد القديمة في مجلد الأمثلة.
+- مولّد اصطناعي متعدد الآبار بترابط مكاني، وتقييم للميل المكاني بأسلوب ترك بئر واحد خارج التدريب.
 
 ### Evidence and limitations | الأدلة والقيود
 
