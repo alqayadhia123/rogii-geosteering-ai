@@ -1,3 +1,8 @@
+# Root-level experiment artifacts belong under data/synthetic_uploads/ or docs/assets/.
+/*.csv
+/*.zip
+/*.jpg
+
 # Local datasets and labels — never publish
 data/*.csv
 data/**/*.csv
