@@ -35,6 +35,12 @@ This regularization expresses a prior preference for smaller corrections. It doe
 4. **Small synthetic sample:** 20 wells are more informative than the default two, but still do not establish robust generalization across geological settings.
 5. **No real-data claim:** these results do not establish field performance, geological correctness, or compatibility with any competition data schema.
 
+## Review of the subsequently supplied implementation
+
+The supplied standalone snippet uses the same core method and default settings as `examples/gr_match.py`: `lin_top` initialization, overlapping local windows, GR MSE plus a quadratic shift penalty, median filtering, and interpolation of the offset curve. It is therefore **not a distinct model variant** and does not warrant a duplicate production script. The repository implementation is the canonical, hardened form: it adds parameter and input validation, finite-value checks, explicit Typewell-domain guards (avoiding silent endpoint clamping by `np.interp`), output-directory creation, and optional JSON parameters.
+
+Regression coverage has been added in `tests/test_gr_match.py` for finite predictions, index preservation, invalid parameters, non-monotonic Typewell TVT, and non-finite prediction-interval GR. These tests have not yet been executed; their passing status is not claimed.
+
 ## Implementations
 
 - `examples/baseline.py`: reference methods, including `lin_top`.
