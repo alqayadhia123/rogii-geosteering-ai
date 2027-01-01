@@ -49,6 +49,19 @@ Regression coverage has been added in `tests/test_gr_match.py` for finite predic
 
 The legacy implementation is retained for historical comparison only. Use the regularized implementation for current experiments, but do not call it superior until reproduced under a leakage-safe protocol.
 
+## Train-only hyperparameter tuning
+
+`examples/tune_gr_match.py` performs a grid search using only paired files under `data/train/`. It partitions complete wells into deterministic shuffled folds (fixed seed 42), scores the hidden post-PS portion using the training `TVT` targets, and ranks candidates by mean fold RMSE. The test directory and `test_truth.csv` are not loaded by the tuner. Candidate bounds and cross-constraints are shared with the production predictor through `validate_params()` in `examples/gr_match.py`.
+
+Run:
+
+```bash
+python examples/tune_gr_match.py --data data/ --out outputs/best_params.json --folds 3
+python examples/gr_match.py --data data/ --params outputs/best_params.json --out outputs/submission_gr.csv
+```
+
+The tuner chooses the most regularized candidate within 5% of the best mean CV RMSE, prioritizing larger `lam`, then larger `smooth`, then smaller `search`. The search grid currently varies `win`, `search`, `lam`, and `smooth`; `step` remains at the production default of 0.5. The CV estimate is a development estimate, not a final holdout score. Freeze code and parameters before evaluating any untouched holdout once. The tuner has been added to the repository, but its execution and resulting metrics have not yet been independently verified.
+
 ## Reproduction protocol
 
 Use a fixed, versioned synthetic dataset and keep the final evaluation wells untouched during parameter selection.
