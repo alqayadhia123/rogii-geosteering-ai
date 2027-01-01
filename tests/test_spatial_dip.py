@@ -1,0 +1,52 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
+from generate_spatial_synthetic import generate_spatial_wells
+from geosteering.models.spatial_dip import predict_spatial_dip
+
+
+def _well(x, y, slope, rows=80, ps=32):
+    md = 10000.0 + np.arange(rows) * 2.0
+    z = -9300.0 - 0.004 * (md - md[0])
+    topz = 2800.0 + slope * (md - md[0])
+    tvt = topz - z
+    return pd.DataFrame({
+        "MD": md, "X": x + (md - md[0]), "Y": y,
+        "Z": z, "TVT": tvt,
+        "TVT_input": np.r_[tvt[:ps], np.full(rows - ps, np.nan)],
+    })
+
+
+def test_spatial_dip_transfers_neighbor_slope_without_target_truth():
+    target = _well(0.0, 0.0, 0.02)
+    target_input = target.drop(columns=["TVT"]).copy()
+    neighbors = [_well(100.0, 0.0, 0.02), _well(1000.0, 0.0, 0.04)]
+    pred, idx = predict_spatial_dip(target_input, neighbors, k=30)
+    expected, expected_idx = target["TVT"].to_numpy()[32:], np.arange(32, 80)
+    assert np.array_equal(idx, expected_idx)
+    assert np.allclose(pred, expected, atol=1e-8)
+
+
+def test_spatial_dip_rejects_non_contiguous_prefix():
+    target = _well(0.0, 0.0, 0.02).drop(columns=["TVT"])
+    target.loc[10, "TVT_input"] = np.nan
+    with pytest.raises(ValueError, match="contiguous"):
+        predict_spatial_dip(target, [_well(10.0, 0.0, 0.02)])
+
+
+def test_spatial_generator_has_shared_spatial_field_and_separate_truth():
+    wells = generate_spatial_wells(n_wells=9, rows=100, seed=5)
+    slopes = np.array([w["regional_slope"] for w in wells])
+    assert len(wells) == 9
+    assert np.ptp(slopes) > 0
+    for well in wells:
+        hw = well["horizontal"]
+        assert "TVT" not in hw.columns
+        assert hw["TVT_input"].notna().sum() == 40
+        assert set(well["truth"].columns) == {"row", "true_tvt"}
+        assert np.isfinite(well["truth"]["true_tvt"]).all()
