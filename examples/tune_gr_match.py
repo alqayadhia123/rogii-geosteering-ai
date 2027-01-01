@@ -85,7 +85,7 @@ def make_folds(wells, k):
         raise ValueError("fold count must be an integer >= 2")
     if len(wells) < k:
         raise ValueError(f"need >= {k} train wells, found {len(wells)}")
-    indices = np.array_split(np.arange(len(wells)), k)
+    indices = np.array_split(np.random.default_rng(42).permutation(len(wells)), k)
     return [[wells[int(i)] for i in fold] for fold in indices]
 
 
