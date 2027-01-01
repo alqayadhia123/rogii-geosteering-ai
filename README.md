@@ -14,6 +14,7 @@ A reproducible, research-oriented scaffold for experimenting with wellbore TVT p
 - Synthetic data generator: source included.
 - Physics-inspired geometric baseline: source included.
 - GR/typewell matching correction: source included.
+- Particle-filter experiment and well-grouped validation: source included.
 - Local evaluation and structural checks: source included.
 - Real-data validation and geological generalization: **not established**.
 - Reported historical synthetic RMSE values: illustrative, user-provided and not independently reproduced in this repository.
@@ -21,6 +22,7 @@ A reproducible, research-oriented scaffold for experimenting with wellbore TVT p
 - مولّد البيانات الاصطناعية: الشيفرة المصدرية متوفرة.
 - نموذج هندسي أساسي مستوحى من الفيزياء: الشيفرة المصدرية متوفرة.
 - تصحيح المطابقة بين GR وTypewell: الشيفرة المصدرية متوفرة.
+- تجربة مرشح الجسيمات والتحقق المجمّع حسب البئر: الشيفرة المصدرية متوفرة.
 - التقييم المحلي والفحوص البنيوية: الشيفرة المصدرية متوفرة.
 - التحقق على بيانات حقيقية والتعميم الجيولوجي: **لم يثبتا بعد**.
 - قيم RMSE الاصطناعية التاريخية: توضيحية ومقدمة من المستخدم، ولم يُعَد إنتاجها بصورة مستقلة في هذا المستودع.
@@ -61,26 +63,38 @@ Historical synthetic uploads and experiment bundles are preserved under `data/sy
 ```text
 .
 ├── .github/workflows/tests.yml
-├── data/                       # generated locally; CSV files are ignored
+├── CITATION.cff
+├── CHANGELOG.md
+├── LICENSE
+├── README.md
+├── data/
+│   ├── README_data.md
+│   └── synthetic_uploads/
 ├── docs/
+│   ├── assets/screenshots/
 │   ├── baseline.md
 │   ├── evaluation.md
 │   ├── gr_matching_benchmark.md
 │   ├── methodology.md
+│   ├── particle_filter_missing_gr.md
 │   └── results.md
 ├── examples/
 │   ├── baseline.py
 │   ├── check_dataset.py
+│   ├── cv_pf.py
 │   ├── evaluate.py
 │   ├── generate_synthetic_data.py
-│   └── gr_match.py
+│   ├── gr_match.py
+│   ├── gr_match_legacy.py
+│   ├── particle_filter.py
+│   └── tune_gr_match.py
 ├── src/geosteering/
 └── tests/
 ```
 
-The `data/` directory contains locally generated data; CSV files are ignored by Git.
+The `data/` directory contains locally generated data; local CSV datasets and truth files are ignored by Git.
 
-يحتوي المجلد `data/` على البيانات المولّدة محلياً؛ وملفات CSV مستثناة من Git.
+يحتوي المجلد `data/` على البيانات المولّدة محلياً؛ وتُستثنى مجموعات CSV المحلية وملفات الحقيقة من Git.
 
 ## Models | النماذج
 
